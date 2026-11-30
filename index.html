@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>1895</title>
+<meta name="apple-mobile-web-app-title" content="1895">
+<meta name="description" content="Responda, descubra, assista. Um app para escolher o filme de hoje pelo seu gosto ou por sorteio.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#000;
+  --glass:rgba(30,30,32,.55);
+  --glass-2:rgba(255,255,255,.07);
+  --glass-3:rgba(255,255,255,.12);
+  --stroke:rgba(255,255,255,.09);
+  --stroke-2:rgba(255,255,255,.16);
+  --text:#f3f3f1;
+  --muted:rgba(243,243,241,.58);
+  --dim:rgba(243,243,241,.36);
+  --accent:#d4f25b;
+  --ink:#0a0a0a;
+  --r-xl:32px;--r-lg:26px;--r-md:20px;--r-sm:14px;
+  --spring:cubic-bezier(.22,1,.36,1);
+  --blur:blur(22px) saturate(1.5);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:'Inter Tight',system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;font-feature-settings:"ss01","cv11"}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+h1,h2,h3,h4,p{margin:0}
+svg{display:block;flex-shrink:0}
+.num{font-variant-numeric:tabular-nums}
+
+/* ---------- fundo ambiente (cor do pôster) ---------- */
+#ambient{position:fixed;inset:0 0 auto 0;height:70vh;z-index:0;pointer-events:none;overflow:hidden;
+  -webkit-mask-image:linear-gradient(#000 0%,rgba(0,0,0,.6) 45%,transparent 100%);mask-image:linear-gradient(#000 0%,rgba(0,0,0,.6) 45%,transparent 100%)}
+.amb{position:absolute;inset:-15%;background-size:cover;background-position:center 20%;filter:blur(64px) saturate(1.35) brightness(.62);opacity:0;transition:opacity .9s ease;transform:scale(1.1)}
+.amb.on{opacity:.9}
+
+/* ---------- estrutura ---------- */
+.app{position:relative;z-index:1;min-height:100vh}
+.screen{display:none;max-width:430px;margin:auto;min-height:100vh;padding:calc(env(safe-area-inset-top) + 22px) 20px 130px;position:relative}
+.screen.active{display:block;animation:screenIn .55s var(--spring)}
+.screen.full{height:100vh;height:100dvh;min-height:0;padding-bottom:calc(env(safe-area-inset-bottom) + 20px);flex-direction:column;overflow:hidden}
+.screen.full.active{display:flex}
+@keyframes screenIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media(min-width:700px){body{background:#050505}}
+
+.tap{transition:transform .35s var(--spring),background .2s,border-color .2s,color .2s,opacity .2s}
+.tap:active{transform:scale(.96)}
+
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin-bottom:22px}
+.bar .mid{font-size:14px;font-weight:600;text-align:center;flex:1}
+.bar .mid small{display:block;font-weight:500;color:var(--muted);font-size:12px;margin-top:1px}
+.circle{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--glass);border:1px solid var(--stroke);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);flex-shrink:0}
+.circle.on{background:var(--accent);color:var(--ink);border-color:var(--accent)}
+.pill{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 11px;border-radius:999px;font-size:12px;font-weight:500;background:rgba(20,20,22,.55);border:1px solid var(--stroke);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);white-space:nowrap}
+.pill.accent{background:var(--accent);color:var(--ink);border-color:var(--accent);font-weight:600}
+.glass{background:var(--glass);border:1px solid var(--stroke);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur)}
+.muted{color:var(--muted)}
+.dim{color:var(--dim)}
+
+.btn{height:56px;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:10px;font-weight:600;font-size:15px;width:100%;letter-spacing:-.01em}
+.btn.primary{background:var(--accent);color:var(--ink)}
+.btn.primary:disabled{background:var(--glass-3);color:var(--dim)}
+.btn.ghost{border:1px solid var(--stroke-2);background:rgba(255,255,255,.03)}
+.btn.dark{background:#161617;border:1px solid var(--stroke)}
+.split{display:flex;height:56px;border-radius:999px;padding:4px;gap:4px;background:#121213;border:1px solid var(--stroke)}
+.split button{flex:1;border-radius:999px;font-weight:600;font-size:14px;display:flex;align-items:center;justify-content:center;gap:8px}
+.split .a{background:var(--accent);color:var(--ink);flex:1.4}
+.split .b{color:var(--text)}
+.split .b.done{color:var(--accent)}
+
+.sec{display:flex;align-items:baseline;justify-content:space-between;margin:34px 0 14px}
+.sec h3{font-size:19px;font-weight:600;letter-spacing:-.02em}
+.sec button{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:4px}
+.row{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -20px;padding:0 20px 4px;scroll-padding:0 20px}
+.row::-webkit-scrollbar{display:none}
+.row>*{scroll-snap-align:start}
+.empty{border:1px dashed var(--stroke-2);border-radius:var(--r-md);padding:22px;color:var(--muted);font-size:14px;line-height:1.5;text-align:center}
+
+/* ---------- pôster ---------- */
+.poster{position:relative;aspect-ratio:2/3;border-radius:var(--r-sm);overflow:hidden;display:block;isolation:isolate;flex-shrink:0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+.poster .gen{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:9%;z-index:0}
+.poster .gen:after{content:"";position:absolute;inset:0;opacity:.18;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
+.poster .pt{font-weight:800;text-transform:uppercase;letter-spacing:-.035em;line-height:.92;color:#fff;position:relative;z-index:1}
+.poster .pm{font-size:8px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.7);font-weight:600;position:relative;z-index:1}
+.poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .5s;z-index:2}
+.poster img.ok{opacity:1}
+.poster.xs .pt{font-size:9px}.poster.xs .pm{display:none}.poster.xs .gen{padding:8%}
+.poster.sm .pt{font-size:12px}.poster.sm .pm:last-child{display:none}
+.poster.md .pt{font-size:16px}
+.poster.lg .pt{font-size:30px}.poster.lg .pm{font-size:10px}
+.poster.xl .pt{font-size:34px}.poster.xl .pm{font-size:10px}
+.poster.long.xl .pt{font-size:27px}.poster.xlong.xl .pt{font-size:21px}
+.poster.long.lg .pt{font-size:24px}.poster.xlong.lg .pt{font-size:19px}
+.poster.long.md .pt{font-size:13px}.poster.xlong.md .pt{font-size:11px}
+.poster.long.sm .pt{font-size:10px}.poster.xlong.sm .pt{font-size:8.5px}
+.poster.long.xs .pt,.poster.xlong.xs .pt{font-size:7px}
+.poster.xs .pm,.poster.sm .pm:first-child{display:none}
+
+/* ---------- splash ---------- */
+#splash{padding-top:0;overflow:hidden}
+.marquee{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:0 10px;transform:rotate(-8deg) scale(1.25);opacity:.55;-webkit-mask-image:linear-gradient(#000 20%,transparent 72%);mask-image:linear-gradient(#000 20%,transparent 72%)}
+.marquee .col{display:flex;flex-direction:column;gap:10px;animation:mq 40s linear infinite}
+.marquee .col:nth-child(2){animation-direction:reverse;animation-duration:48s}
+.marquee .col:nth-child(3){animation-duration:36s}
+@keyframes mq{from{transform:translateY(0)}to{transform:translateY(-50%)}}
+.splash-foot{position:absolute;left:20px;right:20px;bottom:calc(env(safe-area-inset-bottom) + 34px)}
+.wordmark{font-weight:800;letter-spacing:-.06em;line-height:.9}
+.wordmark i{font-style:normal;color:var(--accent)}
+
+/* ---------- home ---------- */
+.hello{display:flex;align-items:center;gap:12px}
+.avatar{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:16px;background:var(--glass-3);border:1px solid var(--stroke-2)}
+.hello small{display:block;color:var(--muted);font-size:12px}
+.hello b{font-weight:600;font-size:15px}
+.h-title{font-size:36px;line-height:1;font-weight:600;letter-spacing:-.045em;margin:6px 0 24px}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mode{border-radius:var(--r-lg);padding:16px;height:168px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;position:relative;overflow:hidden}
+.mode .ico{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--glass-3)}
+.mode.main{background:var(--accent);color:var(--ink)}
+.mode.main .ico{background:rgba(0,0,0,.1)}
+.mode b{font-size:17px;font-weight:700;letter-spacing:-.02em;display:block;margin-bottom:3px}
+.mode small{font-size:12.5px;line-height:1.35;opacity:.66;display:block}
+.mode .go{position:absolute;top:16px;right:16px;opacity:.7}
+
+.feature{position:relative;border-radius:var(--r-xl);overflow:hidden;height:340px;display:block;width:100%;text-align:left}
+.feature .bgp{position:absolute;inset:0}
+.feature .bgp .poster{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;border-radius:0}
+.feature .bgp .poster .gen{justify-content:flex-start}
+.feature .gen{display:none}
+.feature .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.15) 0%,transparent 35%,rgba(0,0,0,.85) 100%);z-index:3}
+.feature .top{position:absolute;top:16px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:flex-start;z-index:4}
+.feature .bottom{position:absolute;left:18px;right:18px;bottom:18px;z-index:4}
+.feature h2{font-size:30px;font-weight:800;letter-spacing:-.045em;line-height:.95;text-transform:uppercase;margin-bottom:8px}
+.feature .meta{display:flex;gap:6px;flex-wrap:wrap}
+.arrow-btn{width:52px;height:52px;border-radius:50%;background:var(--accent);color:var(--ink);display:grid;place-items:center}
+
+.list-row .poster{width:108px;border-radius:var(--r-sm)}
+.top10{display:flex;gap:4px;align-items:flex-end;flex-shrink:0;padding-right:8px}
+.top10 .n{font-size:104px;font-weight:800;letter-spacing:-.08em;line-height:.74;margin-right:-14px;background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,.08));-webkit-background-clip:text;background-clip:text;color:transparent;position:relative;z-index:0}
+.top10 .poster{width:100px;position:relative;z-index:1;box-shadow:-8px 0 20px rgba(0,0,0,.6)}
+
+/* ---------- quiz ---------- */
+.levels{display:flex;flex-direction:column;gap:10px}
+.level{border-radius:var(--r-lg);padding:18px;display:flex;gap:16px;text-align:left;align-items:center;border:1px solid var(--stroke);background:var(--glass)}
+.level.sel{border-color:var(--accent);background:rgba(212,242,91,.07)}
+.level .sig{display:flex;align-items:flex-end;gap:3px;width:28px;height:24px}
+.level .sig i{width:6px;border-radius:2px;background:var(--stroke-2)}
+.level .sig i.f{background:var(--accent)}
+.level .tx{flex:1}
+.level b{font-size:17px;font-weight:600;display:block;letter-spacing:-.02em}
+.level small{color:var(--muted);font-size:13px;line-height:1.4;display:block;margin-top:3px}
+.level .meta{display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+.level .tick{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--stroke-2);display:grid;place-items:center;color:var(--ink)}
+.level.sel .tick{background:var(--accent);border-color:var(--accent)}
+.level .t{font-size:11px;color:var(--dim)}
+.q-title{font-size:32px;line-height:1.02;font-weight:600;letter-spacing:-.045em;margin-bottom:10px}
+.q-hint{color:var(--muted);font-size:15px;line-height:1.45;margin-bottom:28px}
+.segs{display:flex;gap:5px;margin:-8px 0 30px}
+.segs i{flex:1;height:4px;border-radius:4px;background:var(--glass-3);overflow:hidden;position:relative}
+.segs i:after{content:"";position:absolute;inset:0;background:var(--accent);transform:scaleX(0);transform-origin:left;transition:transform .5s var(--spring)}
+.segs i.f:after{transform:scaleX(1)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{height:46px;padding:0 18px;border-radius:999px;font-size:15px;font-weight:500;border:1px solid var(--stroke-2);background:var(--glass)}
+.chip.sel{background:var(--accent);color:var(--ink);border-color:var(--accent);font-weight:600}
+.chip.soft{color:var(--muted);border-style:dashed}
+#qbody{transition:opacity .22s ease,transform .32s var(--spring)}
+#qbody.out{opacity:0;transform:translateX(-28px)}
+#qbody.in{opacity:0;transform:translateX(28px);transition:none}
+.foot{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:430px;padding:28px 20px calc(env(safe-area-inset-bottom) + 20px);background:linear-gradient(transparent,#000 40%);z-index:5}
+
+/* ---------- pilha de recomendações ---------- */
+.stack{flex:1;min-height:0;position:relative;overflow-y:auto;overflow-x:hidden;scroll-snap-type:y mandatory;scrollbar-width:none;margin:0 -20px;overscroll-behavior:contain}
+.stack::-webkit-scrollbar{display:none}
+.stack-view{position:sticky;top:0;height:100%;perspective:1100px;pointer-events:none}
+.snap{position:absolute;left:0;right:0;scroll-snap-align:start;scroll-snap-stop:always}
+.scard{position:absolute;left:50%;top:0;transform-origin:50% 100%;will-change:transform,opacity;pointer-events:auto;cursor:pointer;border-radius:var(--r-lg);box-shadow:0 30px 60px -20px rgba(0,0,0,.9)}
+.scard .poster{width:100%;height:100%;border-radius:var(--r-lg)}
+.scard .tags{position:absolute;top:14px;left:14px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;z-index:3}
+.scard .shade{position:absolute;inset:0;border-radius:var(--r-lg);background:#000;opacity:0;z-index:4;pointer-events:none}
+.r-info{text-align:center;padding:16px 0 18px;transition:opacity .2s}
+.r-info.fade{opacity:0}
+.r-info h2{font-size:26px;font-weight:800;letter-spacing:-.045em;line-height:1;text-transform:uppercase}
+.r-info p{font-size:13px;color:var(--muted);margin-top:8px}
+.r-info .match{color:var(--accent);font-weight:600}
+.r-actions{display:flex;gap:8px}
+.r-actions .btn{flex:1}
+.r-actions .circle{width:56px;height:56px}
+.dots{position:absolute;right:16px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px;z-index:10}
+.dots i{width:4px;height:4px;border-radius:4px;background:var(--stroke-2);transition:all .35s var(--spring)}
+.dots i.on{height:18px;background:var(--accent)}
+
+/* ---------- sorteio ---------- */
+.deck{flex:1;display:grid;place-items:center;perspective:1000px}
+.deck .poster{width:58%;border-radius:var(--r-lg);grid-area:1/1;box-shadow:0 30px 60px -20px #000}
+.deck .poster:nth-child(1){transform:translateY(28px) scale(.86);opacity:.35}
+.deck .poster:nth-child(2){transform:translateY(14px) scale(.93);opacity:.6}
+.deck .poster.flip{animation:flip .16s ease}
+@keyframes flip{from{transform:translateY(-10px) rotateX(18deg)}to{transform:none}}
+.deck .poster.land{animation:land .7s var(--spring)}
+@keyframes land{from{transform:scale(.9)}to{transform:none}}
+
+/* ---------- detalhe ---------- */
+.d-hero{display:flex;justify-content:center;margin:2px 0 22px}
+.d-hero .wrap{position:relative;width:66%;animation:rise .7s var(--spring)}
+@keyframes rise{from{transform:translateY(30px) scale(.94);opacity:0}to{transform:none;opacity:1}}
+.d-hero .poster{width:100%;border-radius:var(--r-lg);box-shadow:0 40px 80px -30px rgba(0,0,0,1)}
+.d-hero .tags{position:absolute;top:12px;left:12px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;z-index:3}
+.d-hero .watch{position:absolute;right:12px;bottom:12px;z-index:3}
+.d-title{font-size:30px;font-weight:800;letter-spacing:-.05em;line-height:.95;text-transform:uppercase}
+.d-sub{color:var(--muted);font-size:13px;margin:10px 0 14px}
+.d-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
+.d-syn{line-height:1.55;font-size:15px;color:rgba(243,243,241,.82)}
+.d-h{font-size:17px;font-weight:600;letter-spacing:-.02em;margin:28px 0 12px}
+.why{display:flex;flex-direction:column;gap:2px;border-radius:var(--r-md);overflow:hidden}
+.why div{display:flex;gap:14px;align-items:baseline;padding:14px 16px;background:var(--glass-2);font-size:14px;line-height:1.4}
+.why span{color:var(--accent);font-weight:700;font-size:12px;font-variant-numeric:tabular-nums}
+.cast{display:flex;gap:14px;overflow-x:auto;scrollbar-width:none;margin:0 -20px;padding:0 20px}
+.cast::-webkit-scrollbar{display:none}
+.cast div{width:70px;flex-shrink:0;text-align:center;font-size:12px;line-height:1.25;color:var(--muted)}
+.cast b{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;margin:0 auto 8px;background:var(--glass-3);border:1px solid var(--stroke);font-size:18px;font-weight:600;color:var(--text)}
+.review{border-radius:var(--r-md);padding:16px;display:flex;flex-direction:column;gap:8px}
+.stars{display:flex;gap:3px;color:var(--accent)}
+.stars .off{color:rgba(255,255,255,.16)}
+.dock{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:430px;padding:28px 20px calc(env(safe-area-inset-bottom) + 18px);background:linear-gradient(transparent,rgba(0,0,0,.92) 40%);z-index:15}
+
+/* ---------- lista ---------- */
+.big-t{font-size:32px;font-weight:700;letter-spacing:-.05em}
+.seg{position:relative;display:flex;padding:4px;border-radius:999px;background:var(--glass);border:1px solid var(--stroke);margin-bottom:16px}
+.seg button{flex:1;height:40px;border-radius:999px;font-size:13.5px;font-weight:500;color:var(--muted);position:relative;z-index:1;transition:color .3s}
+.seg button.on{color:var(--ink);font-weight:600}
+.seg button em{font-style:normal;opacity:.55;margin-left:4px;font-size:12px}
+.seg .ind{position:absolute;top:4px;bottom:4px;border-radius:999px;background:var(--accent);transition:left .45s var(--spring),width .45s var(--spring)}
+.search{display:none;margin-bottom:14px}.search.open{display:block;animation:screenIn .4s var(--spring)}
+.input{width:100%;height:50px;background:var(--glass);border:1px solid var(--stroke);border-radius:16px;padding:0 16px;outline:none;font-size:15px}
+.input:focus{border-color:var(--stroke-2);background:var(--glass-3)}
+textarea.input{height:auto;min-height:96px;padding:14px 16px;resize:none;line-height:1.45}
+.items{display:flex;flex-direction:column;gap:8px}
+.item{display:flex;gap:14px;align-items:center;padding:10px;border-radius:var(--r-md);text-align:left;width:100%;background:var(--glass-2);border:1px solid transparent}
+.item .poster{width:58px;border-radius:12px}
+.item .tx{flex:1;min-width:0}
+.item b{display:block;font-size:15px;font-weight:600;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .m{font-size:12px;color:var(--muted);margin-top:3px}
+.item .stars{margin-top:8px}
+.item .note{font-size:13px;color:var(--muted);margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .more{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:var(--muted)}
+.item.anim{animation:itemIn .5s var(--spring) both}
+@keyframes itemIn{from{opacity:0;transform:translateY(10px)}}
+
+/* ---------- perfil ---------- */
+.pf{display:flex;align-items:center;gap:16px;margin-bottom:22px}
+.pf .avatar{width:72px;height:72px;font-size:26px}
+.pf h2{font-size:24px;font-weight:700;letter-spacing:-.04em}
+.card{border-radius:var(--r-lg);padding:18px;margin-bottom:10px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);text-align:center}
+.stats div+div{border-left:1px solid var(--stroke)}
+.stats strong{display:block;font-size:28px;font-weight:700;letter-spacing:-.04em}
+.stats small{color:var(--muted);font-size:12px}
+.card h4{font-size:14px;font-weight:600;margin-bottom:14px;display:flex;justify-content:space-between}
+.gbar{display:grid;grid-template-columns:110px 1fr 36px;gap:12px;align-items:center;font-size:13px;margin:10px 0}
+.gbar .t{height:6px;border-radius:6px;background:var(--glass-3);overflow:hidden}
+.gbar .t i{display:block;height:100%;background:var(--accent);border-radius:6px;transform-origin:left;animation:grow .9s var(--spring) both}
+@keyframes grow{from{transform:scaleX(0)}}
+.gbar span:last-child{text-align:right;color:var(--muted)}
+.kv{display:flex;justify-content:space-between;gap:16px;font-size:14px;padding:11px 0;border-top:1px solid var(--stroke)}
+.kv:first-of-type{border-top:0}
+.kv span:first-child{color:var(--muted)}
+.kv span:last-child{text-align:right}
+.menu{border-radius:var(--r-lg);overflow:hidden}
+.menu button{display:flex;align-items:center;gap:14px;width:100%;padding:16px 18px;text-align:left;font-size:15px;border-top:1px solid var(--stroke)}
+.menu button:first-child{border-top:0}
+.menu button .ch{margin-left:auto;color:var(--dim)}
+.menu .danger{color:#ff8a80}
+
+/* ---------- tab bar ---------- */
+.tabbar{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 14px);transform:translateX(-50%);width:calc(100% - 32px);max-width:398px;height:66px;padding:6px;border-radius:999px;display:flex;gap:4px;z-index:20;transition:transform .5s var(--spring),opacity .3s}
+.tabbar.hide{transform:translate(-50%,140%);opacity:0;pointer-events:none}
+.tabbar button{flex:1;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:8px;color:var(--muted);transition:flex .5s var(--spring),background .3s,color .3s}
+.tabbar button span{max-width:0;overflow:hidden;white-space:nowrap;font-size:14px;font-weight:600;transition:max-width .5s var(--spring)}
+.tabbar button.on{flex:2.2;background:var(--glass-3);color:var(--text)}
+.tabbar button.on svg{color:var(--accent)}
+.tabbar button.on span{max-width:100px}
+
+/* ---------- sheet / toast ---------- */
+.overlay{position:fixed;inset:0;z-index:40;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,0);pointer-events:none;transition:background .35s}
+.overlay.open{background:rgba(0,0,0,.6);pointer-events:auto}
+.sheet{width:100%;max-width:430px;max-height:90vh;overflow-y:auto;background:rgba(22,22,24,.92);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border:1px solid var(--stroke);border-bottom:0;border-radius:var(--r-xl) var(--r-xl) 0 0;padding:10px 20px calc(env(safe-area-inset-bottom) + 24px);transform:translateY(105%);transition:transform .5s var(--spring)}
+.overlay.open .sheet{transform:none}
+.grab{width:38px;height:5px;border-radius:5px;background:var(--stroke-2);margin:0 auto 18px}
+.sheet h3{font-size:22px;font-weight:700;letter-spacing:-.04em}
+.lbl{display:block;font-size:12px;color:var(--muted);margin:16px 0 8px;font-weight:500}
+.rate{display:flex;justify-content:center;gap:8px;margin:12px 0 4px}
+.rate button{color:rgba(255,255,255,.14);transition:transform .3s var(--spring),color .2s}
+.rate button.on{color:var(--accent)}
+.rate button:active{transform:scale(1.25)}
+.switch{display:flex;align-items:center;justify-content:space-between;padding:16px 0;margin-top:8px;border-top:1px solid var(--stroke);font-size:15px}
+.toggle{width:50px;height:30px;border-radius:99px;background:var(--glass-3);position:relative;transition:background .3s}
+.toggle:after{content:"";position:absolute;width:24px;height:24px;border-radius:50%;background:#fff;top:3px;left:3px;transition:left .4s var(--spring)}
+.toggle.on{background:var(--accent)}.toggle.on:after{left:23px;background:var(--ink)}
+.results{display:flex;flex-direction:column;gap:2px;margin-top:10px}
+.results button{display:flex;gap:12px;align-items:center;padding:8px 0;text-align:left;width:100%}
+.results .poster{width:40px;border-radius:8px}
+.results b{font-size:14px;font-weight:600;display:block}
+.results small{color:var(--muted);font-size:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 14px);transform:translate(-50%,-140%);padding:12px 18px;border-radius:999px;font-size:14px;font-weight:600;z-index:60;display:flex;gap:8px;align-items:center;transition:transform .5s var(--spring);white-space:nowrap}
+.toast.show{transform:translate(-50%,0)}
+.toast svg{color:var(--accent)}
+</style>
+</head>
+<body>
+<div id="ambient"></div>
+<main class="app">
+
+<section id="splash" class="screen full">
+  <div class="marquee" id="marquee"></div>
+  <div class="splash-foot">
+    <div class="wordmark num" style="font-size:112px">1895<i>.</i></div>
+    <p style="font-size:19px;font-weight:600;letter-spacing:-.02em;margin:16px 0 8px">Responda, descubra, assista.</p>
+    <p class="muted" style="font-size:14px;margin:0 0 28px;line-height:1.5">Em 28 de dezembro de 1895, num salão de Paris, um grupo de desconhecidos pagou para ver um filme pela primeira vez. O resto é história.</p>
+    <button class="btn primary tap" onclick="finishSplash()">Começar</button>
+  </div>
+</section>
+
+<section id="home" class="screen">
+  <div class="bar">
+    <button class="hello tap" onclick="go('profile')"><div class="avatar" id="hAvatar"></div><div style="text-align:left"><small id="hGreet"></small><b id="hName"></b></div></button>
+    <button class="circle tap" onclick="openSearch()" aria-label="Buscar" data-i="search"></button>
+  </div>
+  <h1 class="h-title">O que vamos<br>assistir hoje?</h1>
+  <div class="modes">
+    <button class="mode main tap" onclick="go('quizLevel')"><div class="ico" data-i="sliders"></div><span class="go" data-i="arrow"></span><div><b>Com meu gosto</b><small>5 perguntas, 3 níveis de profundidade</small></div></button>
+    <button class="mode glass tap" onclick="surprise()"><div class="ico" data-i="shuffle"></div><span class="go" data-i="arrow"></span><div><b>Surpresa</b><small>Um sorteio, sem filtro nenhum</small></div></button>
+  </div>
+  <div class="sec"><h3>Filme do dia</h3></div>
+  <div id="feature"></div>
+  <div class="sec"><h3>Minha lista</h3><button onclick="go('list')">Ver tudo<span data-i="chev" data-s="14"></span></button></div>
+  <div id="hList"></div>
+  <div class="sec"><h3>Essenciais</h3></div>
+  <div class="row" id="hTop"></div>
+</section>
+
+<section id="quizLevel" class="screen">
+  <div class="bar"><button class="circle tap" onclick="go('home')" data-i="back"></button><div class="mid">Com meu gosto</div><span style="width:44px"></span></div>
+  <h1 class="q-title">Qual o nível<br>das perguntas?</h1>
+  <p class="q-hint">Quanto mais profundo, mais personalizado o resultado.</p>
+  <div class="levels" id="levels"></div>
+  <div class="foot"><button class="btn primary tap" id="levelGo" onclick="startQuiz()" disabled>Continuar</button></div>
+</section>
+
+<section id="quiz" class="screen">
+  <div class="bar"><button class="circle tap" onclick="prevQuestion()" data-i="back"></button><div class="mid" id="qLevel"></div><button class="circle tap" onclick="go('home')" data-i="close"></button></div>
+  <div class="segs" id="segs"></div>
+  <div id="qbody">
+    <div class="dim num" id="qcount" style="font-size:13px;font-weight:600;margin-bottom:10px"></div>
+    <h1 class="q-title" id="question"></h1>
+    <p class="q-hint" id="qhint"></p>
+    <div class="chips" id="answers"></div>
+  </div>
+  <div class="foot"><button class="btn primary tap" id="nextBtn" onclick="nextQuestion()">Próxima</button></div>
+</section>
+
+<section id="result" class="screen full">
+  <div class="bar" style="margin-bottom:10px"><button class="circle tap" onclick="go('home')" data-i="back"></button><div class="mid">Para você<small class="num" id="rCount"></small></div><button class="circle tap" onclick="go('quizLevel')" data-i="refresh" aria-label="Refazer"></button></div>
+  <div class="stack" id="stack"></div>
+  <div class="r-info" id="rInfo"></div>
+  <div class="r-actions">
+    <button class="circle tap" id="rSave" onclick="stackSave()" data-i="bookmark"></button>
+    <button class="circle tap" id="rSeen" onclick="stackSeen()" data-i="check"></button>
+    <button class="btn primary tap" onclick="stackOpen()">Ver detalhes</button>
+  </div>
+</section>
+
+<section id="rolling" class="screen full">
+  <div class="bar"><span style="width:44px"></span><div class="mid">Sorteando<small id="rollTxt">embaralhando o catálogo</small></div><span style="width:44px"></span></div>
+  <div class="deck" id="deck"></div>
+</section>
+
+<section id="detail" class="screen" style="padding-bottom:140px">
+  <div class="bar"><button class="circle tap" onclick="detailBack()" data-i="back"></button><div class="mid" id="dLabel"></div><button class="circle tap" id="dSave" onclick="toggleSave()" data-i="bookmark"></button></div>
+  <div id="dBody"></div>
+  <div class="dock" id="dDock"></div>
+</section>
+
+<section id="list" class="screen">
+  <div class="bar"><h1 class="big-t">Minha lista</h1><button class="circle tap" onclick="toggleSearch()" data-i="search"></button></div>
+  <div class="search" id="searchBox"><input class="input" id="searchInput" placeholder="Buscar na lista" oninput="renderList()"></div>
+  <div class="seg" id="tabs"></div>
+  <div class="items" id="listContent"></div>
+  <button class="btn ghost tap" style="margin-top:18px" onclick="openManual()"><span data-i="plus" data-s="18"></span>Adicionar filme</button>
+</section>
+
+<section id="profile" class="screen">
+  <div class="bar"><h1 class="big-t">Perfil</h1><button class="circle tap" onclick="openSettings()" data-i="gear"></button></div>
+  <div class="pf"><div class="avatar" id="pAvatar"></div><div><h2 id="pName"></h2><div class="muted" id="pHandle" style="font-size:14px;margin-top:2px"></div></div></div>
+  <div class="card glass stats" id="pStats"></div>
+  <div class="card glass" id="pTaste"></div>
+  <div class="card glass" id="pTop"></div>
+  <div class="menu glass">
+    <button class="tap" onclick="go('list')"><span data-i="bookmark"></span>Minha lista<span class="ch" data-i="chev" data-s="16"></span></button>
+    <button class="tap" onclick="openAnswers()"><span data-i="sliders"></span>Minhas respostas<span class="ch" data-i="chev" data-s="16"></span></button>
+    <button class="tap" onclick="openSettings()"><span data-i="gear"></span>Configurações<span class="ch" data-i="chev" data-s="16"></span></button>
+  </div>
+</section>
+</main>
+
+<nav class="tabbar glass" id="tabbar">
+  <button data-go="home" onclick="go('home')"><i data-i="home"></i><span>Início</span></button>
+  <button data-go="list" onclick="go('list')"><i data-i="bookmark"></i><span>Lista</span></button>
+  <button data-go="quizLevel" onclick="go('quizLevel')"><i data-i="compass"></i><span>Descobrir</span></button>
+  <button data-go="profile" onclick="go('profile')"><i data-i="user"></i><span>Perfil</span></button>
+</nav>
+
+<div class="overlay" id="overlay" onclick="if(event.target===this)closeSheet()"><div class="sheet" id="sheet"></div></div>
+<div class="toast glass" id="toast"></div>
+
+<script>
+const M=[
+{id:"ladybird",t:"Lady Bird",br:"Lady Bird: A Hora de Voar",y:2017,d:"Greta Gerwig",c:["Saoirse Ronan","Laurie Metcalf","Timothée Chalamet"],g:["drama","comédia"],min:94,m:["leve","confortável","emocionante"],f:"popular",a:"nom",aw:"5 indicações ao Oscar",s:["chorar","feliz"],h:["amadurecimento","relacoes"],p:"medio",k:["roteiro","atuacao"],crit:1,syn:"No último ano da escola em Sacramento, uma adolescente teimosa tenta fugir da cidade — e da mãe, tão parecida com ela.",w:"Lady_Bird_(film)"},
+{id:"chihiro",t:"Spirited Away",br:"A Viagem de Chihiro",y:2001,d:"Hayao Miyazaki",c:["Rumi Hiiragi"],g:["animação","fantasia","aventura"],min:125,m:["emocionante","estranho","confortável"],f:"classico",a:"win",aw:"Oscar de Melhor Animação",s:["feliz","pensar"],h:["amadurecimento","misterio"],p:"medio",k:["direcao","trilha","fotografia"],crit:1,syn:"Chihiro se vê presa num mundo espiritual e precisa trabalhar numa casa de banhos para salvar os pais, transformados em porcos.",w:"Spirited_Away"},
+{id:"totoro",t:"My Neighbor Totoro",br:"Meu Amigo Totoro",y:1988,d:"Hayao Miyazaki",c:["Noriko Hidaka"],g:["animação","fantasia"],min:86,m:["leve","confortável"],f:"classico",a:"",aw:"",s:["feliz"],h:["relacoes","amadurecimento"],p:"lento",k:["trilha","direcao"],crit:1,syn:"Duas irmãs se mudam para o campo e descobrem criaturas mágicas na floresta enquanto esperam a mãe sair do hospital.",w:"My_Neighbor_Totoro"},
+{id:"mononoke",t:"Princess Mononoke",br:"Princesa Mononoke",y:1997,d:"Hayao Miyazaki",c:["Yōji Matsuda"],g:["animação","aventura","fantasia"],min:134,m:["emocionante","tenso"],f:"cult",a:"",aw:"",s:["pensar","conversar"],h:["personagens"],p:"medio",k:["direcao","trilha"],crit:1,syn:"Um jovem príncipe amaldiçoado vai parar no meio da guerra entre deuses da floresta e humanos que exploram a natureza.",w:"Princess_Mononoke"},
+{id:"parasita",t:"Parasite",br:"Parasita",y:2019,d:"Bong Joon-ho",c:["Song Kang-ho","Cho Yeo-jeong"],g:["suspense","drama","comédia"],min:132,m:["tenso","estranho"],f:"popular",a:"win",aw:"Oscar de Melhor Filme + Palma de Ouro",s:["choque","conversar","pensar"],h:["twist","personagens"],p:"rapido",k:["roteiro","direcao"],crit:1,syn:"Uma família pobre se infiltra, um a um, na casa de uma família rica. Até que a casa revela um segredo.",w:"Parasite_(2019_film)"},
+{id:"memories",t:"Memories of Murder",br:"Memórias de um Assassino",y:2003,d:"Bong Joon-ho",c:["Song Kang-ho"],g:["suspense","crime","drama"],min:131,m:["tenso"],f:"cult",a:"fest",aw:"festivais internacionais",s:["choque","pensar"],h:["misterio","personagens"],p:"medio",k:["direcao","roteiro"],crit:1,syn:"Dois detetives sem método caçam o primeiro serial killer da Coreia do Sul numa vila rural dos anos 80.",w:"Memories_of_Murder"},
+{id:"inception",t:"Inception",br:"A Origem",y:2010,d:"Christopher Nolan",c:["Leonardo DiCaprio","Cillian Murphy","Tom Hardy","Joseph Gordon-Levitt"],g:["ficção científica","aventura","suspense"],min:148,m:["emocionante","tenso"],f:"popular",a:"win",aw:"4 Oscars técnicos",s:["pensar","conversar"],h:["twist","misterio"],p:"rapido",k:["direcao","trilha"],crit:0,syn:"Um ladrão que rouba segredos dentro dos sonhos recebe a missão oposta: plantar uma ideia na mente de alguém.",w:"Inception"},
+{id:"interstellar",t:"Interstellar",br:"Interestelar",y:2014,d:"Christopher Nolan",c:["Matthew McConaughey","Anne Hathaway"],g:["ficção científica","drama","aventura"],min:169,m:["emocionante"],f:"popular",a:"win",aw:"Oscar de Efeitos Visuais",s:["chorar","pensar"],h:["relacoes"],p:"medio",k:["trilha","fotografia","direcao"],crit:0,syn:"Com a Terra morrendo, um ex-piloto deixa os filhos para atravessar um buraco de minhoca em busca de um novo lar.",w:"Interstellar_(film)"},
+{id:"memento",t:"Memento",br:"Amnésia",y:2000,d:"Christopher Nolan",c:["Guy Pearce"],g:["suspense","crime"],min:113,m:["tenso","estranho"],f:"cult",a:"nom",aw:"2 indicações ao Oscar",s:["choque","conversar"],h:["twist","misterio"],p:"rapido",k:["roteiro"],crit:1,syn:"Um homem incapaz de formar novas memórias usa tatuagens e polaroides para encontrar o assassino da esposa.",w:"Memento_(film)"},
+{id:"oppenheimer",t:"Oppenheimer",br:"Oppenheimer",y:2023,d:"Christopher Nolan",c:["Cillian Murphy","Emily Blunt","Florence Pugh"],g:["drama"],min:180,m:["tenso","emocionante"],f:"popular",a:"win",aw:"7 Oscars, incluindo Melhor Filme",s:["pensar","conversar"],h:["personagens"],p:"medio",k:["direcao","atuacao","trilha"],crit:1,syn:"A vida do físico que liderou a criação da bomba atômica — e o peso de ter mudado o mundo para sempre.",w:"Oppenheimer_(film)"},
+{id:"lost",t:"Lost in Translation",br:"Encontros e Desencontros",y:2003,d:"Sofia Coppola",c:["Bill Murray","Scarlett Johansson"],g:["drama","romance","comédia"],min:102,m:["confortável","leve"],f:"cult",a:"win",aw:"Oscar de Roteiro Original",s:["pensar"],h:["relacoes"],p:"lento",k:["fotografia","atuacao","trilha"],crit:1,syn:"Um ator em crise e uma jovem recém-casada se encontram, insones, num hotel de Tóquio.",w:"Lost_in_Translation_(film)"},
+{id:"virgin",t:"The Virgin Suicides",br:"As Virgens Suicidas",y:1999,d:"Sofia Coppola",c:["Kirsten Dunst"],g:["drama"],min:97,m:["estranho"],f:"cult",a:"",aw:"",s:["pensar","chorar"],h:["amadurecimento","misterio"],p:"lento",k:["fotografia","trilha"],crit:1,syn:"Garotos de um subúrbio dos anos 70 tentam, décadas depois, entender as cinco irmãs Lisbon.",w:"The_Virgin_Suicides_(film)"},
+{id:"littlewomen",t:"Little Women",br:"Adoráveis Mulheres",y:2019,d:"Greta Gerwig",c:["Saoirse Ronan","Florence Pugh","Timothée Chalamet","Emma Watson"],g:["drama","romance"],min:135,m:["confortável","emocionante"],f:"popular",a:"win",aw:"Oscar de Figurino",s:["chorar","feliz"],h:["relacoes","amadurecimento"],p:"medio",k:["roteiro","atuacao"],crit:1,syn:"As irmãs March crescem, se separam e reinventam a própria história na Nova Inglaterra do século XIX.",w:"Little_Women_(2019_film)"},
+{id:"barbie",t:"Barbie",br:"Barbie",y:2023,d:"Greta Gerwig",c:["Margot Robbie","Ryan Gosling"],g:["comédia","fantasia"],min:114,m:["leve","estranho"],f:"popular",a:"win",aw:"Oscar de Canção Original",s:["feliz","conversar"],h:["amadurecimento"],p:"rapido",k:["direcao","trilha"],crit:0,pol:1,syn:"Uma crise existencial tira a Barbie da Barbielândia e a leva direto ao mundo real.",w:"Barbie_(film)"},
+{id:"frances",t:"Frances Ha",br:"Frances Ha",y:2012,d:"Noah Baumbach",c:["Greta Gerwig"],g:["comédia","drama"],min:86,m:["leve","confortável"],f:"escondido",a:"",aw:"",s:["feliz"],h:["amadurecimento","relacoes"],p:"medio",k:["atuacao","fotografia"],crit:1,syn:"Uma dançarina de 27 anos em Nova York tenta se virar enquanto a melhor amiga segue em frente sem ela.",w:"Frances_Ha"},
+{id:"eeaao",t:"Everything Everywhere All at Once",br:"Tudo em Todo o Lugar ao Mesmo Tempo",y:2022,d:"Daniels",c:["Michelle Yeoh","Ke Huy Quan"],g:["ficção científica","comédia","aventura"],min:139,m:["estranho","emocionante"],f:"popular",a:"win",aw:"7 Oscars, incluindo Melhor Filme",s:["chorar","feliz","conversar"],h:["relacoes"],p:"rapido",k:["direcao","roteiro"],crit:1,pol:1,syn:"Uma dona de lavanderia descobre que precisa atravessar o multiverso para salvar tudo — inclusive a relação com a filha.",w:"Everything_Everywhere_All_at_Once"},
+{id:"moonlight",t:"Moonlight",br:"Moonlight: Sob a Luz do Luar",y:2016,d:"Barry Jenkins",c:["Mahershala Ali","Trevante Rhodes"],g:["drama"],min:111,m:["emocionante"],f:"cult",a:"win",aw:"Oscar de Melhor Filme",s:["chorar","pensar"],h:["amadurecimento","personagens"],p:"lento",k:["fotografia","atuacao","trilha"],crit:1,syn:"Três momentos da vida de Chiron, um jovem negro crescendo em Miami e descobrindo quem é.",w:"Moonlight_(2016_film)"},
+{id:"getout",t:"Get Out",br:"Corra!",y:2017,d:"Jordan Peele",c:["Daniel Kaluuya"],g:["terror","suspense"],min:104,m:["tenso","estranho"],f:"popular",a:"win",aw:"Oscar de Roteiro Original",s:["choque","conversar"],h:["twist","misterio"],p:"rapido",k:["roteiro","direcao"],crit:1,syn:"Um fim de semana na casa dos pais da namorada branca vai ficando cada vez mais esquisito.",w:"Get_Out"},
+{id:"hereditary",t:"Hereditary",br:"Hereditário",y:2018,d:"Ari Aster",c:["Toni Collette"],g:["terror","drama"],min:127,m:["tenso","estranho"],f:"cult",a:"",aw:"",s:["choque"],h:["misterio","relacoes"],p:"lento",k:["atuacao","direcao"],crit:1,pol:1,syn:"Após a morte da avó, uma família começa a desvendar uma herança muito mais sombria que o luto.",w:"Hereditary_(film)"},
+{id:"midsommar",t:"Midsommar",br:"Midsommar: O Mal Não Espera a Noite",y:2019,d:"Ari Aster",c:["Florence Pugh"],g:["terror","drama"],min:148,m:["estranho","tenso"],f:"cult",a:"",aw:"",s:["choque","conversar"],h:["relacoes"],p:"lento",k:["fotografia","direcao"],crit:1,pol:1,syn:"Um casal em crise viaja para um festival de verão numa comunidade sueca. O sol nunca se põe — e isso é o de menos.",w:"Midsommar_(film)"},
+{id:"shining",t:"The Shining",br:"O Iluminado",y:1980,d:"Stanley Kubrick",c:["Jack Nicholson","Shelley Duvall"],g:["terror"],min:144,m:["tenso","estranho"],f:"classico",a:"",aw:"",s:["choque"],h:["misterio","personagens"],p:"lento",k:["direcao","fotografia","atuacao"],crit:1,syn:"Um escritor aceita cuidar de um hotel isolado durante o inverno, com a esposa e o filho. Não termina bem.",w:"The_Shining_(film)"},
+{id:"2001",t:"2001: A Space Odyssey",br:"2001: Uma Odisseia no Espaço",y:1968,d:"Stanley Kubrick",c:["Keir Dullea"],g:["ficção científica"],min:142,m:["estranho"],f:"classico",a:"win",aw:"Oscar de Efeitos Visuais",s:["pensar","conversar"],h:["misterio"],p:"lento",k:["direcao","fotografia","trilha"],crit:1,pol:1,syn:"Da aurora da humanidade a uma missão a Júpiter, guiada por um misterioso monólito e um computador que não erra.",w:"2001:_A_Space_Odyssey_(film)"},
+{id:"pulp",t:"Pulp Fiction",br:"Pulp Fiction: Tempo de Violência",y:1994,d:"Quentin Tarantino",c:["John Travolta","Uma Thurman","Samuel L. Jackson"],g:["crime","comédia"],min:154,m:["emocionante","estranho"],f:"classico",a:"win",aw:"Oscar de Roteiro + Palma de Ouro",s:["choque","conversar"],h:["personagens","twist"],p:"rapido",k:["roteiro","trilha"],crit:1,pol:1,syn:"Gângsteres, um boxeador e um casal de assaltantes se cruzam em histórias fora de ordem em Los Angeles.",w:"Pulp_Fiction"},
+{id:"amelie",t:"Amélie",br:"O Fabuloso Destino de Amélie Poulain",y:2001,d:"Jean-Pierre Jeunet",c:["Audrey Tautou"],g:["comédia","romance"],min:122,m:["leve","confortável"],f:"classico",a:"nom",aw:"5 indicações ao Oscar",s:["feliz"],h:["relacoes","personagens"],p:"medio",k:["fotografia","trilha"],crit:0,syn:"Uma garçonete tímida de Montmartre decide mexer, em segredo, na vida das pessoas ao seu redor.",w:"Am%C3%A9lie"},
+{id:"sunrise",t:"Before Sunrise",br:"Antes do Amanhecer",y:1995,d:"Richard Linklater",c:["Ethan Hawke","Julie Delpy"],g:["romance","drama"],min:101,m:["confortável","leve"],f:"cult",a:"fest",aw:"Urso de Prata em Berlim",s:["pensar","feliz"],h:["relacoes"],p:"lento",k:["roteiro","atuacao"],crit:1,syn:"Dois desconhecidos se conhecem num trem e passam uma única noite caminhando e conversando por Viena.",w:"Before_Sunrise"},
+{id:"mood",t:"In the Mood for Love",br:"Amor à Flor da Pele",y:2000,d:"Wong Kar-wai",c:["Tony Leung","Maggie Cheung"],g:["romance","drama"],min:98,m:["estranho","emocionante"],f:"cult",a:"fest",aw:"Melhor Ator em Cannes",s:["chorar","pensar"],h:["relacoes"],p:"lento",k:["fotografia","trilha","direcao"],crit:1,syn:"Hong Kong, 1962. Dois vizinhos descobrem que seus cônjuges têm um caso — e se aproximam sem nunca se permitir.",w:"In_the_Mood_for_Love"},
+{id:"cidade",t:"Cidade de Deus",br:"Cidade de Deus",y:2002,d:"Fernando Meirelles",c:["Alexandre Rodrigues","Leandro Firmino","Seu Jorge"],g:["crime","drama"],min:130,m:["tenso","emocionante"],f:"classico",a:"nom",aw:"4 indicações ao Oscar",s:["choque","conversar"],h:["personagens"],p:"rapido",k:["direcao","fotografia"],crit:1,syn:"Buscapé cresce na Cidade de Deus e registra, com a câmera, a escalada do crime na favela entre os anos 60 e 80.",w:"City_of_God_(2002_film)"},
+{id:"central",t:"Central do Brasil",br:"Central do Brasil",y:1998,d:"Walter Salles",c:["Fernanda Montenegro","Vinícius de Oliveira"],g:["drama","aventura"],min:113,m:["emocionante","confortável"],f:"classico",a:"nom",aw:"Urso de Ouro + indicações ao Oscar",s:["chorar"],h:["relacoes","amadurecimento"],p:"medio",k:["atuacao","fotografia"],crit:1,syn:"Uma escritora de cartas cínica atravessa o sertão com um menino em busca do pai que ele nunca conheceu.",w:"Central_Station_(film)"},
+{id:"aindaestou",t:"Ainda Estou Aqui",br:"Ainda Estou Aqui",y:2024,d:"Walter Salles",c:["Fernanda Torres","Selton Mello","Fernanda Montenegro"],g:["drama"],min:137,m:["emocionante","tenso"],f:"popular",a:"win",aw:"Oscar de Filme Internacional",s:["chorar","pensar","conversar"],h:["relacoes","personagens"],p:"lento",k:["atuacao","direcao"],crit:1,syn:"Rio, 1971. Quando o marido é levado pela ditadura, Eunice Paiva precisa se reinventar para manter a família de pé.",w:"I'm_Still_Here_(2024_film)"},
+{id:"eternal",t:"Eternal Sunshine of the Spotless Mind",br:"Brilho Eterno de uma Mente sem Lembranças",y:2004,d:"Michel Gondry",c:["Jim Carrey","Kate Winslet"],g:["romance","ficção científica","drama"],min:108,m:["estranho","emocionante"],f:"cult",a:"win",aw:"Oscar de Roteiro Original",s:["chorar","pensar"],h:["relacoes","twist"],p:"medio",k:["roteiro","direcao"],crit:1,syn:"Depois de um término, Joel descobre que a ex apagou ele da memória — e decide fazer o mesmo.",w:"Eternal_Sunshine_of_the_Spotless_Mind"},
+{id:"her",t:"Her",br:"Ela",y:2013,d:"Spike Jonze",c:["Joaquin Phoenix","Scarlett Johansson"],g:["romance","ficção científica","drama"],min:126,m:["confortável","estranho"],f:"popular",a:"win",aw:"Oscar de Roteiro Original",s:["pensar","chorar"],h:["relacoes"],p:"lento",k:["roteiro","fotografia","trilha"],crit:1,syn:"Um escritor solitário se apaixona por um sistema operacional com voz, humor e curiosidade.",w:"Her_(film)"},
+{id:"whiplash",t:"Whiplash",br:"Whiplash: Em Busca da Perfeição",y:2014,d:"Damien Chazelle",c:["Miles Teller","J.K. Simmons"],g:["drama"],min:106,m:["tenso","emocionante"],f:"popular",a:"win",aw:"3 Oscars",s:["choque","conversar"],h:["personagens"],p:"rapido",k:["atuacao","trilha","direcao"],crit:1,syn:"Um jovem baterista entra na turma de um professor brilhante e abusivo disposto a tudo para criar um gênio.",w:"Whiplash_(2014_film)"},
+{id:"lalaland",t:"La La Land",br:"La La Land: Cantando Estações",y:2016,d:"Damien Chazelle",c:["Ryan Gosling","Emma Stone"],g:["romance","drama"],min:128,m:["emocionante","leve"],f:"popular",a:"win",aw:"6 Oscars",s:["chorar","feliz"],h:["relacoes"],p:"medio",k:["trilha","fotografia","direcao"],crit:1,syn:"Uma aspirante a atriz e um pianista de jazz se apaixonam em Los Angeles enquanto perseguem os próprios sonhos.",w:"La_La_Land"},
+{id:"budapest",t:"The Grand Budapest Hotel",br:"O Grande Hotel Budapeste",y:2014,d:"Wes Anderson",c:["Ralph Fiennes","Tony Revolori"],g:["comédia","aventura"],min:99,m:["leve","estranho","confortável"],f:"popular",a:"win",aw:"4 Oscars",s:["feliz"],h:["personagens"],p:"rapido",k:["direcao","fotografia","trilha"],crit:1,syn:"O concierge de um hotel lendário e seu jovem mensageiro se envolvem no roubo de uma pintura e numa disputa por herança.",w:"The_Grand_Budapest_Hotel"},
+{id:"mrfox",t:"Fantastic Mr. Fox",br:"O Fantástico Sr. Raposo",y:2009,d:"Wes Anderson",c:["George Clooney","Meryl Streep"],g:["animação","comédia","aventura"],min:87,m:["leve","confortável"],f:"cult",a:"nom",aw:"2 indicações ao Oscar",s:["feliz"],h:["personagens"],p:"rapido",k:["direcao"],crit:1,syn:"Uma raposa aposentada do crime não resiste a um último roubo contra três fazendeiros terríveis.",w:"Fantastic_Mr._Fox_(film)"},
+{id:"paprika",t:"Paprika",br:"Paprika",y:2006,d:"Satoshi Kon",c:["Megumi Hayashibara"],g:["animação","ficção científica"],min:90,m:["estranho"],f:"escondido",a:"fest",aw:"competição em Veneza",s:["pensar","conversar"],h:["misterio","twist"],p:"rapido",k:["direcao","trilha"],crit:1,syn:"Um aparelho que permite entrar nos sonhos dos outros é roubado — e os sonhos começam a invadir a realidade.",w:"Paprika_(2006_film)"},
+{id:"madmax",t:"Mad Max: Fury Road",br:"Mad Max: Estrada da Fúria",y:2015,d:"George Miller",c:["Tom Hardy","Charlize Theron"],g:["aventura","ficção científica"],min:120,m:["emocionante","tenso"],f:"popular",a:"win",aw:"6 Oscars",s:["choque","feliz"],h:["personagens"],p:"rapido",k:["direcao","fotografia"],crit:1,syn:"Num deserto pós-apocalíptico, Furiosa foge de um tirano levando suas esposas — e Max vai junto, contra a vontade.",w:"Mad_Max:_Fury_Road"},
+{id:"alien",t:"Alien",br:"Alien, o Oitavo Passageiro",y:1979,d:"Ridley Scott",c:["Sigourney Weaver"],g:["terror","ficção científica"],min:117,m:["tenso"],f:"classico",a:"win",aw:"Oscar de Efeitos Visuais",s:["choque"],h:["misterio"],p:"medio",k:["direcao","fotografia"],crit:1,syn:"A tripulação de um cargueiro espacial atende a um sinal de socorro e leva a bordo algo que não deveria.",w:"Alien_(film)"},
+{id:"bladerunner",t:"Blade Runner",br:"Blade Runner: O Caçador de Androides",y:1982,d:"Ridley Scott",c:["Harrison Ford","Rutger Hauer"],g:["ficção científica","suspense"],min:117,m:["estranho","tenso"],f:"cult",a:"nom",aw:"2 indicações ao Oscar",s:["pensar","conversar"],h:["misterio","personagens"],p:"lento",k:["fotografia","trilha"],crit:1,syn:"Numa Los Angeles chuvosa do futuro, um caçador precisa “aposentar” androides que querem viver mais.",w:"Blade_Runner"},
+{id:"truman",t:"The Truman Show",br:"O Show de Truman",y:1998,d:"Peter Weir",c:["Jim Carrey","Laura Linney"],g:["comédia","drama","ficção científica"],min:103,m:["leve","estranho"],f:"popular",a:"nom",aw:"3 indicações ao Oscar",s:["pensar","conversar"],h:["twist","amadurecimento"],p:"medio",k:["roteiro","atuacao"],crit:1,syn:"Truman tem uma vida perfeita. Talvez perfeita demais — porque tudo ao redor dele é um programa de TV.",w:"The_Truman_Show"},
+{id:"bttf",t:"Back to the Future",br:"De Volta para o Futuro",y:1985,d:"Robert Zemeckis",c:["Michael J. Fox","Christopher Lloyd"],g:["aventura","comédia","ficção científica"],min:116,m:["leve","emocionante","confortável"],f:"classico",a:"win",aw:"Oscar de Edição de Som",s:["feliz"],h:["amadurecimento"],p:"rapido",k:["roteiro","trilha"],crit:0,syn:"Marty volta a 1955 num DeLorean e precisa garantir que os pais se apaixonem — senão ele deixa de existir.",w:"Back_to_the_Future"},
+{id:"casablanca",t:"Casablanca",br:"Casablanca",y:1942,d:"Michael Curtiz",c:["Humphrey Bogart","Ingrid Bergman"],g:["romance","drama"],min:102,m:["emocionante","confortável"],f:"classico",a:"win",aw:"Oscar de Melhor Filme",s:["chorar"],h:["relacoes"],p:"medio",k:["roteiro","atuacao"],crit:1,syn:"Em plena Segunda Guerra, o dono de um bar no Marrocos reencontra a mulher que o abandonou em Paris.",w:"Casablanca_(film)"},
+{id:"rearwindow",t:"Rear Window",br:"Janela Indiscreta",y:1954,d:"Alfred Hitchcock",c:["James Stewart","Grace Kelly"],g:["suspense"],min:112,m:["tenso","confortável"],f:"classico",a:"nom",aw:"4 indicações ao Oscar",s:["choque"],h:["misterio"],p:"medio",k:["direcao","roteiro"],crit:1,syn:"Preso a uma cadeira de rodas, um fotógrafo passa os dias espiando os vizinhos — até achar que viu um crime.",w:"Rear_Window"},
+{id:"psycho",t:"Psycho",br:"Psicose",y:1960,d:"Alfred Hitchcock",c:["Anthony Perkins","Janet Leigh"],g:["terror","suspense"],min:109,m:["tenso"],f:"classico",a:"nom",aw:"4 indicações ao Oscar",s:["choque"],h:["twist","misterio"],p:"medio",k:["direcao","trilha"],crit:1,syn:"Uma secretária em fuga com dinheiro roubado para num motel de beira de estrada administrado por um rapaz gentil.",w:"Psycho_(1960_film)"},
+{id:"somelike",t:"Some Like It Hot",br:"Quanto Mais Quente Melhor",y:1959,d:"Billy Wilder",c:["Marilyn Monroe","Jack Lemmon","Tony Curtis"],g:["comédia","romance"],min:121,m:["leve","confortável"],f:"classico",a:"win",aw:"Oscar de Figurino",s:["feliz"],h:["personagens"],p:"rapido",k:["roteiro","atuacao"],crit:1,syn:"Dois músicos testemunham um crime da máfia e fogem disfarçados de mulher numa banda feminina.",w:"Some_Like_It_Hot"},
+{id:"portrait",t:"Portrait of a Lady on Fire",br:"Retrato de uma Jovem em Chamas",y:2019,d:"Céline Sciamma",c:["Noémie Merlant","Adèle Haenel"],g:["romance","drama"],min:122,m:["emocionante"],f:"cult",a:"fest",aw:"Melhor Roteiro em Cannes",s:["chorar","pensar"],h:["relacoes"],p:"lento",k:["fotografia","direcao"],crit:1,syn:"Século XVIII. Uma pintora é contratada para retratar, em segredo, uma jovem que se recusa a posar.",w:"Portrait_of_a_Lady_on_Fire"},
+{id:"aftersun",t:"Aftersun",br:"Aftersun",y:2022,d:"Charlotte Wells",c:["Paul Mescal","Frankie Corio"],g:["drama"],min:102,m:["emocionante","confortável"],f:"escondido",a:"nom",aw:"indicação ao Oscar de Melhor Ator",s:["chorar","pensar"],h:["relacoes","misterio"],p:"lento",k:["direcao","atuacao"],crit:1,syn:"Sophie revisita, em fitas antigas, as férias que passou na Turquia com o pai aos 11 anos.",w:"Aftersun"},
+{id:"pastlives",t:"Past Lives",br:"Vidas Passadas",y:2023,d:"Celine Song",c:["Greta Lee","Teo Yoo"],g:["romance","drama"],min:106,m:["confortável","emocionante"],f:"escondido",a:"nom",aw:"2 indicações ao Oscar",s:["chorar","pensar"],h:["relacoes"],p:"lento",k:["roteiro","direcao"],crit:1,syn:"Dois amigos de infância separados pela imigração se reencontram em Nova York, 24 anos depois.",w:"Past_Lives_(film)"},
+{id:"worst",t:"The Worst Person in the World",br:"A Pior Pessoa do Mundo",y:2021,d:"Joachim Trier",c:["Renate Reinsve"],g:["drama","comédia","romance"],min:128,m:["leve","emocionante"],f:"escondido",a:"nom",aw:"Melhor Atriz em Cannes + indicações ao Oscar",s:["pensar","chorar"],h:["amadurecimento","relacoes"],p:"medio",k:["roteiro","atuacao"],crit:1,syn:"Doze capítulos na vida de Julie, que não consegue decidir quem é, o que quer e com quem quer estar.",w:"The_Worst_Person_in_the_World"},
+{id:"knivesout",t:"Knives Out",br:"Entre Facas e Segredos",y:2019,d:"Rian Johnson",c:["Daniel Craig","Ana de Armas","Chris Evans"],g:["suspense","comédia","crime"],min:130,m:["leve","emocionante"],f:"popular",a:"nom",aw:"indicação ao Oscar de Roteiro",s:["feliz","conversar"],h:["misterio","twist"],p:"rapido",k:["roteiro"],crit:1,syn:"Um romancista rico morre na noite do aniversário e todos da família têm motivo. Um detetive excêntrico investiga.",w:"Knives_Out"},
+{id:"gonegirl",t:"Gone Girl",br:"Garota Exemplar",y:2014,d:"David Fincher",c:["Rosamund Pike","Ben Affleck"],g:["suspense","drama"],min:149,m:["tenso"],f:"popular",a:"nom",aw:"indicação ao Oscar de Melhor Atriz",s:["choque","conversar"],h:["twist","misterio"],p:"medio",k:["roteiro","atuacao","trilha"],crit:1,pol:1,syn:"No quinto aniversário de casamento, Amy desaparece. E o marido vira o principal suspeito.",w:"Gone_Girl_(film)"},
+{id:"se7en",t:"Se7en",br:"Seven: Os Sete Crimes Capitais",y:1995,d:"David Fincher",c:["Brad Pitt","Morgan Freeman"],g:["suspense","crime"],min:127,m:["tenso"],f:"classico",a:"nom",aw:"indicação ao Oscar de Montagem",s:["choque"],h:["misterio","twist"],p:"medio",k:["direcao","fotografia"],crit:1,syn:"Dois detetives perseguem um assassino que usa os sete pecados capitais como roteiro.",w:"Seven_(1995_film)"},
+{id:"zodiac",t:"Zodiac",br:"Zodíaco",y:2007,d:"David Fincher",c:["Jake Gyllenhaal","Mark Ruffalo","Robert Downey Jr."],g:["suspense","crime"],min:157,m:["tenso"],f:"cult",a:"",aw:"",s:["pensar"],h:["misterio","personagens"],p:"lento",k:["direcao","roteiro"],crit:1,syn:"Um cartunista fica obcecado em descobrir a identidade do assassino do Zodíaco, que aterrorizou São Francisco.",w:"Zodiac_(film)"},
+{id:"paddington2",t:"Paddington 2",br:"As Aventuras de Paddington 2",y:2017,d:"Paul King",c:["Ben Whishaw","Hugh Grant"],g:["comédia","aventura"],min:103,m:["leve","confortável"],f:"escondido",a:"",aw:"",s:["feliz"],h:["relacoes"],p:"rapido",k:["roteiro","direcao"],crit:1,syn:"Paddington é preso injustamente pelo roubo de um livro raro e precisa provar sua inocência — com muita marmelada.",w:"Paddington_2"},
+{id:"ratatouille",t:"Ratatouille",br:"Ratatouille",y:2007,d:"Brad Bird",c:["Patton Oswalt"],g:["animação","comédia"],min:111,m:["leve","confortável"],f:"popular",a:"win",aw:"Oscar de Melhor Animação",s:["feliz"],h:["personagens"],p:"medio",k:["roteiro","trilha"],crit:1,syn:"Um rato com paladar refinado se une a um ajudante de cozinha desastrado para virar chef em Paris.",w:"Ratatouille_(film)"},
+{id:"insideout",t:"Inside Out",br:"Divertida Mente",y:2015,d:"Pete Docter",c:["Amy Poehler"],g:["animação","comédia"],min:95,m:["leve","emocionante","confortável"],f:"popular",a:"win",aw:"Oscar de Melhor Animação",s:["chorar","feliz"],h:["amadurecimento"],p:"medio",k:["roteiro"],crit:1,syn:"Dentro da cabeça de Riley, Alegria e Tristeza se perdem bem quando a menina mais precisa delas.",w:"Inside_Out_(2015_film)"},
+{id:"coco",t:"Coco",br:"Viva: A Vida é uma Festa",y:2017,d:"Lee Unkrich",c:["Anthony Gonzalez"],g:["animação","aventura","fantasia"],min:105,m:["emocionante","confortável"],f:"popular",a:"win",aw:"2 Oscars",s:["chorar","feliz"],h:["relacoes","amadurecimento"],p:"medio",k:["trilha","fotografia"],crit:1,syn:"No Dia dos Mortos, um menino que sonha ser músico vai parar na Terra dos Mortos e descobre a história da família.",w:"Coco_(2017_film)"},
+{id:"lighthouse",t:"The Lighthouse",br:"O Farol",y:2019,d:"Robert Eggers",c:["Robert Pattinson","Willem Dafoe"],g:["terror","drama"],min:109,m:["estranho","tenso"],f:"escondido",a:"nom",aw:"indicação ao Oscar de Fotografia",s:["choque","conversar"],h:["personagens","misterio"],p:"lento",k:["fotografia","atuacao"],crit:1,pol:1,syn:"Dois faroleiros isolados numa ilha na Nova Inglaterra do século XIX enlouquecem aos poucos.",w:"The_Lighthouse_(2019_film)"},
+{id:"babadook",t:"The Babadook",br:"O Babadook",y:2014,d:"Jennifer Kent",c:["Essie Davis"],g:["terror","drama"],min:94,m:["tenso","estranho"],f:"cult",a:"",aw:"",s:["choque","pensar"],h:["relacoes"],p:"medio",k:["atuacao","direcao"],crit:1,syn:"Uma mãe viúva e o filho são assombrados por uma criatura saída de um livro infantil sinistro.",w:"The_Babadook"},
+{id:"superbad",t:"Superbad",br:"Superbad: É Hoje",y:2007,d:"Greg Mottola",c:["Jonah Hill","Michael Cera"],g:["comédia"],min:113,m:["leve"],f:"popular",a:"",aw:"",s:["feliz"],h:["amadurecimento","relacoes"],p:"rapido",k:["roteiro","atuacao"],crit:0,syn:"Dois melhores amigos têm uma noite para conseguir bebida para uma festa antes de irem para faculdades diferentes.",w:"Superbad_(film)"},
+{id:"bacurau",t:"Bacurau",br:"Bacurau",y:2019,d:"Kleber Mendonça Filho",c:["Sônia Braga","Udo Kier","Silvero Pereira"],g:["suspense","aventura","drama"],min:131,m:["estranho","tenso"],f:"cult",a:"fest",aw:"Prêmio do Júri em Cannes",s:["choque","conversar"],h:["misterio"],p:"medio",k:["direcao","roteiro"],crit:1,pol:1,syn:"Um povoado no sertão some do mapa — literalmente — e começa a ser cercado por forasteiros armados.",w:"Bacurau"},
+{id:"compadecida",t:"O Auto da Compadecida",br:"O Auto da Compadecida",y:2000,d:"Guel Arraes",c:["Matheus Nachtergaele","Selton Mello","Fernanda Montenegro"],g:["comédia"],min:104,m:["leve","confortável"],f:"classico",a:"",aw:"",s:["feliz"],h:["personagens"],p:"rapido",k:["roteiro","atuacao"],crit:1,syn:"João Grilo e Chicó aplicam golpes no sertão da Paraíba até irem parar no julgamento final.",w:"A_Dog's_Will"},
+{id:"cmbyn",t:"Call Me by Your Name",br:"Me Chame pelo Seu Nome",y:2017,d:"Luca Guadagnino",c:["Timothée Chalamet","Armie Hammer"],g:["romance","drama"],min:132,m:["confortável","emocionante"],f:"popular",a:"win",aw:"Oscar de Roteiro Adaptado",s:["chorar"],h:["amadurecimento","relacoes"],p:"lento",k:["fotografia","trilha"],crit:1,syn:"Verão de 1983 no norte da Itália. Elio, 17 anos, se apaixona pelo estudante que vem passar a temporada com a família.",w:"Call_Me_by_Your_Name_(film)"},
+{id:"arrival",t:"Arrival",br:"A Chegada",y:2016,d:"Denis Villeneuve",c:["Amy Adams","Jeremy Renner"],g:["ficção científica","drama"],min:116,m:["emocionante","estranho"],f:"popular",a:"win",aw:"Oscar de Edição de Som",s:["pensar","chorar"],h:["twist","misterio"],p:"lento",k:["roteiro","trilha","direcao"],crit:1,syn:"Uma linguista é chamada para se comunicar com alienígenas que pousaram em doze lugares do planeta.",w:"Arrival_(film)"},
+{id:"raiders",t:"Raiders of the Lost Ark",br:"Os Caçadores da Arca Perdida",y:1981,d:"Steven Spielberg",c:["Harrison Ford","Karen Allen"],g:["aventura"],min:115,m:["emocionante","leve"],f:"classico",a:"win",aw:"4 Oscars",s:["feliz"],h:["personagens"],p:"rapido",k:["direcao","trilha"],crit:1,syn:"O arqueólogo Indiana Jones corre contra os nazistas para encontrar a Arca da Aliança.",w:"Raiders_of_the_Lost_Ark"},
+{id:"princessbride",t:"The Princess Bride",br:"A Princesa Prometida",y:1987,d:"Rob Reiner",c:["Cary Elwes","Robin Wright"],g:["aventura","comédia","romance","fantasia"],min:98,m:["leve","confortável"],f:"cult",a:"",aw:"",s:["feliz"],h:["relacoes","personagens"],p:"rapido",k:["roteiro"],crit:1,syn:"Um avô lê para o neto doente a história de um amor verdadeiro, piratas, espadachins e um gigante.",w:"The_Princess_Bride_(film)"},
+{id:"perfectdays",t:"Perfect Days",br:"Dias Perfeitos",y:2023,d:"Wim Wenders",c:["Kōji Yakusho"],g:["drama"],min:124,m:["confortável","leve"],f:"escondido",a:"nom",aw:"Melhor Ator em Cannes + indicação ao Oscar",s:["pensar","feliz"],h:["personagens"],p:"lento",k:["atuacao","trilha","fotografia"],crit:1,syn:"Hirayama limpa banheiros públicos em Tóquio e encontra beleza nos pequenos rituais de cada dia.",w:"Perfect_Days_(film)"},
+{id:"anatomy",t:"Anatomy of a Fall",br:"Anatomia de uma Queda",y:2023,d:"Justine Triet",c:["Sandra Hüller"],g:["suspense","drama","crime"],min:152,m:["tenso"],f:"popular",a:"win",aw:"Palma de Ouro + Oscar de Roteiro",s:["pensar","conversar"],h:["misterio","relacoes"],p:"lento",k:["roteiro","atuacao"],crit:1,syn:"Um homem morre ao cair do chalé onde vivia com a família. A esposa vira ré — e o casamento vai a julgamento.",w:"Anatomy_of_a_Fall"},
+{id:"poorthings",t:"Poor Things",br:"Pobres Criaturas",y:2023,d:"Yorgos Lanthimos",c:["Emma Stone","Mark Ruffalo","Willem Dafoe"],g:["comédia","ficção científica","fantasia"],min:141,m:["estranho"],f:"popular",a:"win",aw:"4 Oscars, incluindo Melhor Atriz",s:["conversar","pensar"],h:["amadurecimento","personagens"],p:"medio",k:["fotografia","atuacao","direcao"],crit:1,pol:1,syn:"Trazida de volta à vida por um cientista excêntrico, Bella parte para descobrir o mundo sem nenhum filtro.",w:"Poor_Things_(film)"},
+{id:"favourite",t:"The Favourite",br:"A Favorita",y:2018,d:"Yorgos Lanthimos",c:["Olivia Colman","Emma Stone","Rachel Weisz"],g:["comédia","drama"],min:120,m:["estranho","tenso"],f:"cult",a:"win",aw:"Oscar de Melhor Atriz",s:["conversar"],h:["personagens","relacoes"],p:"medio",k:["atuacao","fotografia"],crit:1,syn:"Duas primas disputam, com veneno e charme, o favoritismo de uma rainha instável na Inglaterra do século XVIII.",w:"The_Favourite"},
+{id:"drive",t:"Drive",br:"Drive",y:2011,d:"Nicolas Winding Refn",c:["Ryan Gosling","Carey Mulligan","Oscar Isaac"],g:["crime","suspense"],min:100,m:["tenso","estranho"],f:"cult",a:"nom",aw:"Melhor Direção em Cannes + indicação ao Oscar",s:["choque","conversar"],h:["personagens"],p:"lento",k:["fotografia","trilha","direcao"],crit:1,pol:1,syn:"Um dublê de cinema que trabalha como motorista de fuga à noite se envolve com a vizinha — e com o problema que vem junto dela.",w:"Drive_(2011_film)"},
+{id:"babydriver",t:"Baby Driver",br:"Em Ritmo de Fuga",y:2017,d:"Edgar Wright",c:["Ansel Elgort","Lily James","Jamie Foxx","Jon Hamm"],g:["crime","aventura","comédia"],min:113,m:["emocionante","leve"],f:"popular",a:"nom",aw:"3 indicações ao Oscar",s:["feliz"],h:["personagens","relacoes"],p:"rapido",k:["trilha","direcao"],crit:1,syn:"Um jovem motorista de fuga que dirige guiado pela música do fone tenta sair do crime depois de se apaixonar.",w:"Baby_Driver"},
+{id:"poetas",t:"Dead Poets Society",br:"Sociedade dos Poetas Mortos",y:1989,d:"Peter Weir",c:["Robin Williams","Ethan Hawke","Robert Sean Leonard"],g:["drama"],min:128,m:["emocionante","confortável"],f:"classico",a:"win",aw:"Oscar de Roteiro Original",s:["chorar","pensar"],h:["amadurecimento","relacoes"],p:"medio",k:["roteiro","atuacao"],crit:1,syn:"Num internato rígido de 1959, um professor de literatura ensina os alunos a pensar por conta própria. Carpe diem.",w:"Dead_Poets_Society"},
+{id:"close",t:"Close",br:"Close",y:2022,d:"Lukas Dhont",c:["Eden Dambrine","Gustav De Waele","Émilie Dequenne","Léa Drucker"],g:["drama"],min:104,m:["emocionante"],f:"escondido",a:"nom",aw:"Grande Prêmio em Cannes + indicação ao Oscar",s:["chorar"],h:["amadurecimento","relacoes"],p:"lento",k:["direcao","atuacao"],crit:1,syn:"Dois melhores amigos de 13 anos, inseparáveis, veem a amizade estremecer quando os colegas de escola começam a comentar.",w:"Close_(2022_film)"},
+{id:"conclave",t:"Conclave",br:"Conclave",y:2024,d:"Edward Berger",c:["Ralph Fiennes","Stanley Tucci","John Lithgow","Isabella Rossellini"],g:["suspense","drama"],min:120,m:["tenso"],f:"popular",a:"win",aw:"Oscar de Roteiro Adaptado",s:["conversar","pensar"],h:["misterio","twist"],p:"medio",k:["roteiro","atuacao","fotografia"],crit:1,syn:"Com a morte do papa, um cardeal comanda a eleição do sucessor e descobre segredos que podem mudar o resultado.",w:"Conclave_(film)"},
+{id:"anora",t:"Anora",br:"Anora",y:2024,d:"Sean Baker",c:["Mikey Madison","Mark Eydelshteyn","Yura Borisov"],g:["comédia","drama","romance"],min:139,m:["emocionante","estranho"],f:"popular",a:"win",aw:"Palma de Ouro + 5 Oscars, incluindo Melhor Filme",s:["conversar","chorar"],h:["relacoes","personagens"],p:"rapido",k:["atuacao","roteiro"],crit:1,pol:1,syn:"Uma stripper do Brooklyn se casa por impulso com o filho de um oligarca russo. A família dele não gosta nada disso.",w:"Anora"},
+{id:"ring",t:"The Ring",br:"O Chamado",y:2002,d:"Gore Verbinski",c:["Naomi Watts","Martin Henderson"],g:["terror","suspense"],min:115,m:["tenso","estranho"],f:"popular",a:"",aw:"",s:["choque"],h:["misterio"],p:"medio",k:["direcao","fotografia"],crit:0,syn:"Uma jornalista investiga uma fita de vídeo que, dizem, mata quem assiste em sete dias. Ela assiste.",w:"The_Ring_(2002_film)"},
+{id:"shutter",t:"Shutter Island",br:"Ilha do Medo",y:2010,d:"Martin Scorsese",c:["Leonardo DiCaprio","Mark Ruffalo","Ben Kingsley"],g:["suspense"],min:138,m:["tenso","estranho"],f:"popular",a:"",aw:"",s:["choque","conversar"],h:["twist","misterio"],p:"medio",k:["direcao","trilha"],crit:1,syn:"1954. Dois agentes federais vão a um hospital psiquiátrico numa ilha investigar o sumiço de uma paciente.",w:"Shutter_Island_(film)"},
+{id:"1917",t:"1917",br:"1917",y:2019,d:"Sam Mendes",c:["George MacKay","Dean-Charles Chapman","Benedict Cumberbatch"],g:["guerra","drama"],min:119,m:["tenso","emocionante"],f:"popular",a:"win",aw:"3 Oscars, incluindo Fotografia",s:["choque"],h:["personagens"],p:"rapido",k:["fotografia","direcao"],crit:1,syn:"Dois soldados britânicos atravessam território inimigo para entregar uma ordem que pode salvar 1.600 homens — como se fosse um plano só.",w:"1917_(2019_film)"},
+{id:"nadadenovo",t:"All Quiet on the Western Front",br:"Nada de Novo no Front",y:2022,d:"Edward Berger",c:["Felix Kammerer","Albrecht Schuch","Daniel Brühl"],g:["guerra","drama"],min:148,m:["tenso"],f:"popular",a:"win",aw:"4 Oscars, incluindo Filme Internacional",s:["choque","pensar"],h:["personagens","amadurecimento"],p:"medio",k:["fotografia","trilha"],crit:1,syn:"Um jovem alemão se alista animado na Primeira Guerra e descobre, nas trincheiras, o que a propaganda escondia.",w:"All_Quiet_on_the_Western_Front_(2022_film)"},
+{id:"boyhood",t:"Boyhood",br:"Boyhood: Da Infância à Juventude",y:2014,d:"Richard Linklater",c:["Ellar Coltrane","Patricia Arquette","Ethan Hawke"],g:["drama"],min:165,m:["confortável","emocionante"],f:"popular",a:"win",aw:"Oscar de Atriz Coadjuvante",s:["pensar","chorar"],h:["amadurecimento","relacoes"],p:"lento",k:["direcao","roteiro"],crit:1,syn:"Filmado ao longo de 12 anos com o mesmo elenco, acompanha Mason dos 6 aos 18 anos.",w:"Boyhood_(2014_film)"},
+{id:"perks",t:"The Perks of Being a Wallflower",br:"As Vantagens de Ser Invisível",y:2012,d:"Stephen Chbosky",c:["Logan Lerman","Emma Watson","Ezra Miller"],g:["drama","romance"],min:103,m:["emocionante","confortável"],f:"popular",a:"",aw:"",s:["chorar","feliz"],h:["amadurecimento","relacoes"],p:"medio",k:["trilha","atuacao"],crit:0,syn:"Um calouro tímido e marcado por traumas é adotado por dois veteranos que mudam seu primeiro ano no colégio.",w:"The_Perks_of_Being_a_Wallflower_(film)"},
+{id:"goodwill",t:"Good Will Hunting",br:"Gênio Indomável",y:1997,d:"Gus Van Sant",c:["Matt Damon","Robin Williams","Ben Affleck"],g:["drama"],min:126,m:["emocionante","confortável"],f:"classico",a:"win",aw:"2 Oscars, incluindo Roteiro Original",s:["chorar","pensar"],h:["personagens","relacoes"],p:"medio",k:["roteiro","atuacao"],crit:1,syn:"Um faxineiro do MIT com talento genial para matemática precisa de um terapeuta para encarar o próprio passado.",w:"Good_Will_Hunting"},
+{id:"carol",t:"Carol",br:"Carol",y:2015,d:"Todd Haynes",c:["Cate Blanchett","Rooney Mara"],g:["romance","drama"],min:118,m:["emocionante","confortável"],f:"cult",a:"nom",aw:"6 indicações ao Oscar + Melhor Atriz em Cannes",s:["chorar"],h:["relacoes"],p:"lento",k:["fotografia","atuacao","trilha"],crit:1,syn:"Nova York, anos 50. Uma jovem vendedora e uma mulher mais velha, em pleno divórcio, se apaixonam.",w:"Carol_(film)"},
+{id:"brokeback",t:"Brokeback Mountain",br:"O Segredo de Brokeback Mountain",y:2005,d:"Ang Lee",c:["Heath Ledger","Jake Gyllenhaal","Michelle Williams","Anne Hathaway"],g:["romance","drama"],min:134,m:["emocionante"],f:"classico",a:"win",aw:"3 Oscars, incluindo Direção",s:["chorar"],h:["relacoes"],p:"lento",k:["atuacao","trilha","fotografia"],crit:1,syn:"Dois vaqueiros se apaixonam num verão de 1963 e passam as décadas seguintes sem conseguir viver isso.",w:"Brokeback_Mountain"},
+{id:"nightcrawler",t:"Nightcrawler",br:"O Abutre",y:2014,d:"Dan Gilroy",c:["Jake Gyllenhaal","Rene Russo","Riz Ahmed"],g:["suspense","crime"],min:117,m:["tenso","estranho"],f:"cult",a:"nom",aw:"indicação ao Oscar de Roteiro",s:["choque","conversar"],h:["personagens"],p:"rapido",k:["atuacao","roteiro"],crit:1,syn:"Um homem sem escrúpulos descobre que filmar acidentes e crimes à noite e vender para a TV dá dinheiro — e passa dos limites.",w:"Nightcrawler_(film)"},
+{id:"prisoners",t:"Prisoners",br:"Os Suspeitos",y:2013,d:"Denis Villeneuve",c:["Hugh Jackman","Jake Gyllenhaal","Paul Dano"],g:["suspense","crime"],min:153,m:["tenso"],f:"popular",a:"nom",aw:"indicação ao Oscar de Fotografia",s:["choque","pensar"],h:["misterio","twist"],p:"lento",k:["fotografia","atuacao"],crit:1,syn:"Quando a filha desaparece e a polícia solta o suspeito, um pai decide fazer justiça com as próprias mãos.",w:"Prisoners_(2013_film)"},
+{id:"sicario",t:"Sicario",br:"Sicario: Terra de Ninguém",y:2015,d:"Denis Villeneuve",c:["Emily Blunt","Benicio del Toro","Josh Brolin"],g:["crime","suspense"],min:121,m:["tenso"],f:"popular",a:"nom",aw:"3 indicações ao Oscar",s:["choque"],h:["personagens","misterio"],p:"medio",k:["fotografia","trilha","direcao"],crit:1,syn:"Uma agente do FBI é recrutada para uma força-tarefa contra o cartel na fronteira com o México — e não sabe a quem está servindo.",w:"Sicario_(2015_film)"},
+{id:"nocountry",t:"No Country for Old Men",br:"Onde os Fracos Não Têm Vez",y:2007,d:"Joel e Ethan Coen",c:["Javier Bardem","Josh Brolin","Tommy Lee Jones"],g:["crime","suspense"],min:122,m:["tenso"],f:"classico",a:"win",aw:"4 Oscars, incluindo Melhor Filme",s:["choque","pensar"],h:["personagens"],p:"lento",k:["direcao","atuacao"],crit:1,syn:"Um caçador acha uma maleta com 2 milhões de dólares no deserto do Texas. Um assassino implacável vem buscá-la.",w:"No_Country_for_Old_Men_(film)"},
+{id:"departed",t:"The Departed",br:"Os Infiltrados",y:2006,d:"Martin Scorsese",c:["Leonardo DiCaprio","Matt Damon","Jack Nicholson"],g:["crime","suspense"],min:151,m:["tenso","emocionante"],f:"popular",a:"win",aw:"4 Oscars, incluindo Melhor Filme",s:["choque"],h:["twist","personagens"],p:"rapido",k:["roteiro","atuacao"],crit:1,syn:"Um policial infiltrado na máfia de Boston e um mafioso infiltrado na polícia tentam descobrir um ao outro.",w:"The_Departed"},
+{id:"blackswan",t:"Black Swan",br:"Cisne Negro",y:2010,d:"Darren Aronofsky",c:["Natalie Portman","Mila Kunis"],g:["suspense","drama","terror"],min:108,m:["tenso","estranho"],f:"popular",a:"win",aw:"Oscar de Melhor Atriz",s:["choque","conversar"],h:["personagens","twist"],p:"medio",k:["atuacao","direcao"],crit:1,syn:"Escolhida para o papel principal de O Lago dos Cisnes, uma bailarina perfeccionista começa a perder o controle.",w:"Black_Swan_(film)"},
+{id:"silence",t:"The Silence of the Lambs",br:"O Silêncio dos Inocentes",y:1991,d:"Jonathan Demme",c:["Jodie Foster","Anthony Hopkins"],g:["suspense","crime","terror"],min:118,m:["tenso"],f:"classico",a:"win",aw:"5 Oscars, incluindo Melhor Filme",s:["choque"],h:["misterio","personagens"],p:"medio",k:["atuacao","direcao"],crit:1,syn:"Uma aluna do FBI pede ajuda a Hannibal Lecter, psiquiatra e canibal preso, para capturar outro serial killer.",w:"The_Silence_of_the_Lambs_(film)"},
+{id:"sixthsense",t:"The Sixth Sense",br:"O Sexto Sentido",y:1999,d:"M. Night Shyamalan",c:["Bruce Willis","Haley Joel Osment","Toni Collette"],g:["suspense","terror","drama"],min:107,m:["tenso","emocionante"],f:"classico",a:"nom",aw:"6 indicações ao Oscar",s:["choque","conversar"],h:["twist","misterio"],p:"lento",k:["roteiro"],crit:1,syn:"Um psicólogo infantil tenta ajudar um menino que diz ver pessoas mortas.",w:"The_Sixth_Sense"},
+{id:"others",t:"The Others",br:"Os Outros",y:2001,d:"Alejandro Amenábar",c:["Nicole Kidman"],g:["terror","suspense"],min:104,m:["tenso","estranho"],f:"cult",a:"",aw:"",s:["choque"],h:["twist","misterio"],p:"lento",k:["direcao","atuacao"],crit:1,syn:"Numa mansão isolada logo após a guerra, uma mãe protege os filhos fotossensíveis da luz — e de algo mais na casa.",w:"The_Others_(2001_film)"},
+{id:"conjuring",t:"The Conjuring",br:"Invocação do Mal",y:2013,d:"James Wan",c:["Vera Farmiga","Patrick Wilson"],g:["terror"],min:112,m:["tenso"],f:"popular",a:"",aw:"",s:["choque"],h:["misterio"],p:"medio",k:["direcao"],crit:0,syn:"O casal de investigadores paranormais Ed e Lorraine Warren ajuda uma família aterrorizada numa fazenda.",w:"The_Conjuring"},
+{id:"ryan",t:"Saving Private Ryan",br:"O Resgate do Soldado Ryan",y:1998,d:"Steven Spielberg",c:["Tom Hanks","Matt Damon"],g:["guerra","drama"],min:169,m:["tenso","emocionante"],f:"classico",a:"win",aw:"5 Oscars, incluindo Direção",s:["choque","chorar"],h:["personagens"],p:"medio",k:["direcao","fotografia"],crit:1,syn:"Depois do Dia D, um capitão lidera um grupo atrás das linhas inimigas para trazer de volta um soldado cujos irmãos morreram.",w:"Saving_Private_Ryan"},
+{id:"dunkirk",t:"Dunkirk",br:"Dunkirk",y:2017,d:"Christopher Nolan",c:["Fionn Whitehead","Tom Hardy","Cillian Murphy","Harry Styles"],g:["guerra","drama"],min:106,m:["tenso"],f:"popular",a:"win",aw:"3 Oscars",s:["choque"],h:["personagens"],p:"rapido",k:["trilha","direcao","fotografia"],crit:1,syn:"Por terra, mar e ar, a evacuação de 400 mil soldados aliados cercados numa praia francesa em 1940.",w:"Dunkirk_(2017_film)"},
+{id:"jojo",t:"Jojo Rabbit",br:"Jojo Rabbit",y:2019,d:"Taika Waititi",c:["Roman Griffin Davis","Scarlett Johansson","Thomasin McKenzie"],g:["comédia","drama","guerra"],min:108,m:["leve","emocionante"],f:"popular",a:"win",aw:"Oscar de Roteiro Adaptado",s:["chorar","feliz"],h:["amadurecimento"],p:"medio",k:["roteiro"],crit:1,pol:1,syn:"Um menino da Juventude Hitlerista, cujo amigo imaginário é o próprio Hitler, descobre uma garota judia escondida em casa.",w:"Jojo_Rabbit"},
+{id:"zone",t:"The Zone of Interest",br:"Zona de Interesse",y:2023,d:"Jonathan Glazer",c:["Sandra Hüller","Christian Friedel"],g:["guerra","drama"],min:105,m:["estranho","tenso"],f:"cult",a:"win",aw:"2 Oscars, incluindo Filme Internacional",s:["pensar","conversar"],h:["personagens"],p:"lento",k:["direcao","trilha"],crit:1,pol:1,syn:"O comandante de Auschwitz e a família levam uma vida doméstica tranquila do outro lado do muro do campo.",w:"The_Zone_of_Interest_(film)"},
+{id:"spotlight",t:"Spotlight",br:"Spotlight: Segredos Revelados",y:2015,d:"Tom McCarthy",c:["Mark Ruffalo","Michael Keaton","Rachel McAdams"],g:["drama"],min:129,m:["tenso"],f:"popular",a:"win",aw:"Oscar de Melhor Filme",s:["pensar","conversar"],h:["misterio"],p:"medio",k:["roteiro","atuacao"],crit:1,syn:"Jornalistas do Boston Globe investigam os abusos encobertos pela Igreja Católica na cidade.",w:"Spotlight_(film)"},
+{id:"socialnetwork",t:"The Social Network",br:"A Rede Social",y:2010,d:"David Fincher",c:["Jesse Eisenberg","Andrew Garfield"],g:["drama"],min:120,m:["tenso","emocionante"],f:"popular",a:"win",aw:"3 Oscars, incluindo Roteiro Adaptado",s:["conversar"],h:["personagens","relacoes"],p:"rapido",k:["roteiro","trilha"],crit:1,syn:"A criação do Facebook e os processos que vieram depois, contados a partir de quem saiu traído.",w:"The_Social_Network"},
+{id:"birdman",t:"Birdman",br:"Birdman ou (A Inesperada Virtude da Ignorância)",y:2014,d:"Alejandro G. Iñárritu",c:["Michael Keaton","Emma Stone","Edward Norton"],g:["comédia","drama"],min:119,m:["estranho","tenso"],f:"popular",a:"win",aw:"4 Oscars, incluindo Melhor Filme",s:["conversar","pensar"],h:["personagens"],p:"rapido",k:["fotografia","direcao","atuacao"],crit:1,pol:1,syn:"Um ex-astro de filme de super-herói tenta provar seu valor montando uma peça na Broadway.",w:"Birdman_(film)"},
+{id:"uncutgems",t:"Uncut Gems",br:"Joias Brutas",y:2019,d:"Josh e Benny Safdie",c:["Adam Sandler","Julia Fox"],g:["crime","suspense"],min:135,m:["tenso"],f:"cult",a:"",aw:"",s:["choque"],h:["personagens"],p:"rapido",k:["atuacao","direcao","trilha"],crit:1,pol:1,syn:"Um joalheiro de Nova York viciado em apostas arrisca tudo numa jogada atrás da outra.",w:"Uncut_Gems"},
+{id:"taxidriver",t:"Taxi Driver",br:"Taxi Driver: Motorista de Táxi",y:1976,d:"Martin Scorsese",c:["Robert De Niro","Jodie Foster"],g:["crime","drama"],min:114,m:["tenso","estranho"],f:"classico",a:"nom",aw:"Palma de Ouro + 4 indicações ao Oscar",s:["choque","pensar"],h:["personagens"],p:"lento",k:["atuacao","trilha","direcao"],crit:1,pol:1,syn:"Um veterano insone dirige táxi à noite em Nova York e vai se afundando na própria solidão.",w:"Taxi_Driver"},
+{id:"florida",t:"The Florida Project",br:"Projeto Flórida",y:2017,d:"Sean Baker",c:["Brooklynn Prince","Bria Vinaite","Willem Dafoe"],g:["drama"],min:111,m:["leve","emocionante"],f:"escondido",a:"nom",aw:"indicação ao Oscar de Ator Coadjuvante",s:["chorar","pensar"],h:["amadurecimento","relacoes"],p:"lento",k:["fotografia","atuacao"],crit:1,syn:"Um verão na vida de uma menina de seis anos que mora com a mãe num motel barato perto da Disney.",w:"The_Florida_Project"},
+{id:"petitemaman",t:"Petite Maman",br:"Pequena Mamãe",y:2021,d:"Céline Sciamma",c:["Joséphine Sanz","Gabrielle Sanz"],g:["drama","fantasia"],min:72,m:["confortável","leve"],f:"escondido",a:"",aw:"",s:["chorar","pensar"],h:["relacoes","amadurecimento"],p:"lento",k:["direcao","roteiro"],crit:1,syn:"Depois da morte da avó, uma menina de oito anos conhece na floresta uma garota da mesma idade que é a sua mãe.",w:"Petite_Maman"},
+{id:"minari",t:"Minari",br:"Minari",y:2020,d:"Lee Isaac Chung",c:["Steven Yeun","Han Ye-ri","Youn Yuh-jung"],g:["drama"],min:115,m:["confortável","emocionante"],f:"escondido",a:"win",aw:"Oscar de Atriz Coadjuvante",s:["chorar"],h:["relacoes"],p:"lento",k:["atuacao","trilha"],crit:1,syn:"Uma família coreana se muda para uma fazenda no Arkansas dos anos 80 em busca do sonho americano.",w:"Minari"},
+{id:"challengers",t:"Challengers",br:"Rivais",y:2024,d:"Luca Guadagnino",c:["Zendaya","Mike Faist","Josh O'Connor"],g:["drama","romance"],min:131,m:["emocionante","tenso"],f:"popular",a:"",aw:"",s:["conversar"],h:["relacoes","personagens"],p:"rapido",k:["trilha","direcao"],crit:1,syn:"Uma ex-promessa do tênis transforma o marido em campeão. Até ele enfrentar o ex dela numa final.",w:"Challengers_(film)"},
+{id:"mulholland",t:"Mulholland Drive",br:"Cidade dos Sonhos",y:2001,d:"David Lynch",c:["Naomi Watts","Laura Harring"],g:["suspense","drama"],min:147,m:["estranho","tenso"],f:"cult",a:"nom",aw:"Melhor Direção em Cannes + indicação ao Oscar",s:["conversar","pensar"],h:["misterio","twist"],p:"lento",k:["direcao","trilha"],crit:1,pol:1,syn:"Uma aspirante a atriz chega a Hollywood e ajuda uma mulher com amnésia a descobrir quem ela é.",w:"Mulholland_Drive_(film)"},
+{id:"burning",t:"Burning",br:"Em Chamas",y:2018,d:"Lee Chang-dong",c:["Yoo Ah-in","Steven Yeun","Jeon Jong-seo"],g:["suspense","drama"],min:148,m:["estranho","tenso"],f:"escondido",a:"fest",aw:"Prêmio da Crítica em Cannes",s:["pensar","conversar"],h:["misterio"],p:"lento",k:["direcao","fotografia"],crit:1,syn:"Um jovem reencontra uma amiga de infância, que volta de viagem com um homem rico e enigmático.",w:"Burning_(2018_film)"},
+{id:"substance",t:"The Substance",br:"A Substância",y:2024,d:"Coralie Fargeat",c:["Demi Moore","Margaret Qualley","Dennis Quaid"],g:["terror","ficção científica"],min:141,m:["estranho","tenso"],f:"popular",a:"win",aw:"Oscar de Maquiagem + Roteiro em Cannes",s:["choque","conversar"],h:["personagens"],p:"medio",k:["direcao","atuacao"],crit:1,pol:1,syn:"Uma estrela de TV demitida aos 50 anos usa uma droga do mercado negro que cria uma versão mais jovem dela mesma.",w:"The_Substance"},
+{id:"saltburn",t:"Saltburn",br:"Saltburn",y:2023,d:"Emerald Fennell",c:["Barry Keoghan","Jacob Elordi","Rosamund Pike"],g:["suspense","comédia"],min:131,m:["estranho","tenso"],f:"popular",a:"",aw:"",s:["choque","conversar"],h:["twist","personagens"],p:"medio",k:["fotografia","atuacao"],crit:0,pol:1,syn:"Um bolsista de Oxford é convidado a passar o verão na mansão da família aristocrata de um colega.",w:"Saltburn_(film)"},
+{id:"talktome",t:"Talk to Me",br:"Fale Comigo",y:2022,d:"Danny e Michael Philippou",c:["Sophie Wilde"],g:["terror"],min:95,m:["tenso"],f:"popular",a:"",aw:"",s:["choque"],h:["relacoes"],p:"rapido",k:["direcao"],crit:1,syn:"Adolescentes descobrem uma mão embalsamada que permite falar com os mortos — e viciam na brincadeira.",w:"Talk_to_Me_(2022_film)"},
+{id:"quehoras",t:"Que Horas Ela Volta?",br:"Que Horas Ela Volta?",y:2015,d:"Anna Muylaert",c:["Regina Casé","Camila Márdila"],g:["drama","comédia"],min:112,m:["emocionante","leve"],f:"cult",a:"fest",aw:"prêmio de atuação em Sundance",s:["pensar","conversar"],h:["relacoes"],p:"medio",k:["atuacao","roteiro"],crit:1,syn:"Uma empregada que mora na casa dos patrões em São Paulo vê tudo mudar quando a filha chega do Nordeste.",w:"The_Second_Mother_(2015_film)"},
+{id:"tropa",t:"Tropa de Elite",br:"Tropa de Elite",y:2007,d:"José Padilha",c:["Wagner Moura","Caio Junqueira","André Ramiro"],g:["crime","drama"],min:115,m:["tenso"],f:"classico",a:"fest",aw:"Urso de Ouro em Berlim",s:["choque","conversar"],h:["personagens"],p:"rapido",k:["direcao","roteiro"],crit:0,pol:1,syn:"O capitão Nascimento, do BOPE, precisa achar um substituto antes da visita do papa ao Rio em 1997.",w:"Elite_Squad"},
+{id:"hojeeu",t:"Hoje Eu Quero Voltar Sozinho",br:"Hoje Eu Quero Voltar Sozinho",y:2014,d:"Daniel Ribeiro",c:["Ghilherme Lobo","Fabio Audi","Tess Amorim"],g:["romance","drama"],min:96,m:["leve","confortável"],f:"escondido",a:"fest",aw:"Prêmio da Crítica e Teddy em Berlim",s:["feliz"],h:["amadurecimento","relacoes"],p:"medio",k:["roteiro","atuacao"],crit:1,syn:"Leonardo, adolescente cego, quer independência. A chegada de um aluno novo na escola muda tudo.",w:"The_Way_He_Looks"},
+{id:"yourname",t:"Your Name",br:"Your Name.",y:2016,d:"Makoto Shinkai",c:["Ryunosuke Kamiki","Mone Kamishiraishi"],g:["animação","romance","fantasia"],min:106,m:["emocionante","confortável"],f:"popular",a:"",aw:"",s:["chorar","feliz"],h:["relacoes","twist"],p:"medio",k:["fotografia","trilha"],crit:1,syn:"Uma garota do interior e um garoto de Tóquio começam a trocar de corpo durante o sono — sem nunca terem se encontrado.",w:"Your_Name"},
+{id:"500dias",t:"(500) Days of Summer",br:"(500) Dias com Ela",y:2009,d:"Marc Webb",c:["Joseph Gordon-Levitt","Zooey Deschanel"],g:["comédia","romance","drama"],min:95,m:["leve","confortável"],f:"popular",a:"",aw:"",s:["pensar","conversar"],h:["relacoes","amadurecimento"],p:"medio",k:["roteiro","trilha"],crit:1,pol:1,syn:"Tom acredita em destino; Summer, não. Os 500 dias de um relacionamento contados fora de ordem.",w:"500_Days_of_Summer"},
+{id:"10coisas",t:"10 Things I Hate About You",br:"10 Coisas que Eu Odeio em Você",y:1999,d:"Gil Junger",c:["Heath Ledger","Julia Stiles","Joseph Gordon-Levitt"],g:["comédia","romance"],min:97,m:["leve","confortável"],f:"cult",a:"",aw:"",s:["feliz"],h:["relacoes","amadurecimento"],p:"rapido",k:["atuacao","roteiro"],crit:0,syn:"Para poder namorar a caçula, um colega paga o garoto mais rebelde da escola para sair com a irmã mais velha, que detesta todo mundo.",w:"10_Things_I_Hate_About_You"},
+{id:"marty",t:"Marty Supreme",br:"Marty Supreme",y:2025,d:"Josh Safdie",c:["Timothée Chalamet","Odessa A'zion","Gwyneth Paltrow"],g:["comédia","drama"],min:149,m:["tenso","emocionante"],f:"popular",a:"nom",aw:"9 indicações ao Oscar",s:["conversar","choque"],h:["personagens"],p:"rapido",k:["atuacao","direcao","trilha"],crit:1,pol:1,syn:"Nova York, anos 50. Marty Mauser, um vigarista de lábia afiada, faz qualquer coisa para virar campeão mundial de tênis de mesa.",w:"Marty_Supreme"},
+{id:"dune",t:"Dune",br:"Duna",y:2021,d:"Denis Villeneuve",c:["Timothée Chalamet","Rebecca Ferguson","Zendaya","Oscar Isaac"],g:["ficção científica","aventura"],min:155,m:["emocionante"],f:"popular",a:"win",aw:"6 Oscars, incluindo Fotografia",s:["pensar"],h:["personagens","amadurecimento"],p:"lento",k:["fotografia","trilha","direcao"],crit:1,syn:"O herdeiro de uma família nobre chega ao planeta desértico Arrakis, fonte da substância mais valiosa do universo, e vira alvo de uma traição.",w:"Dune_(2021_film)"},
+{id:"dune2",t:"Dune: Part Two",br:"Duna: Parte Dois",y:2024,d:"Denis Villeneuve",c:["Timothée Chalamet","Zendaya","Austin Butler","Rebecca Ferguson"],g:["ficção científica","aventura"],min:166,m:["emocionante","tenso"],f:"popular",a:"win",aw:"2 Oscars (Som e Efeitos Visuais)",s:["choque","conversar"],h:["personagens","amadurecimento"],p:"medio",k:["fotografia","trilha","direcao"],crit:1,syn:"Paul Atreides se une aos Fremen para se vingar — e descobre que pode virar o messias que temia ser.",w:"Dune:_Part_Two"},
+{id:"thebatman",t:"The Batman",br:"Batman",y:2022,d:"Matt Reeves",c:["Robert Pattinson","Zoë Kravitz","Paul Dano","Colin Farrell"],g:["crime","suspense","aventura"],min:176,m:["tenso"],f:"popular",a:"nom",aw:"3 indicações ao Oscar",s:["choque"],h:["misterio","personagens"],p:"lento",k:["fotografia","trilha"],crit:1,syn:"No segundo ano como Batman, Bruce Wayne persegue um assassino que deixa charadas e expõe a corrupção de Gotham.",w:"The_Batman_(film)"},
+{id:"darkknight",t:"The Dark Knight",br:"Batman: O Cavaleiro das Trevas",y:2008,d:"Christopher Nolan",c:["Christian Bale","Heath Ledger","Aaron Eckhart"],g:["crime","aventura","suspense"],min:152,m:["tenso","emocionante"],f:"classico",a:"win",aw:"2 Oscars, incluindo Ator Coadjuvante",s:["choque","conversar"],h:["personagens"],p:"rapido",k:["atuacao","trilha","direcao"],crit:1,syn:"Batman, o comissário Gordon e o promotor Harvey Dent enfrentam o Coringa, que só quer ver Gotham pegar fogo.",w:"The_Dark_Knight"},
+{id:"thedrama",t:"The Drama",br:"The Drama",y:2026,d:"Kristoffer Borgli",c:["Zendaya","Robert Pattinson"],g:["comédia","drama","romance"],min:105,m:["estranho","tenso"],f:"popular",a:"",aw:"",s:["conversar"],h:["relacoes","twist"],p:"medio",k:["atuacao"],crit:0,pol:1,syn:"Dias antes do casamento, um casal de Boston vê tudo balançar quando um segredo do passado dela vem à tona.",w:"The_Drama_(film)"},
+{id:"psicopata",t:"American Psycho",br:"Psicopata Americano",y:2000,d:"Mary Harron",c:["Christian Bale","Willem Dafoe","Reese Witherspoon","Jared Leto"],g:["terror","comédia","crime"],min:102,m:["estranho","tenso"],f:"cult",a:"",aw:"",s:["choque","conversar"],h:["personagens"],p:"medio",k:["atuacao"],crit:1,pol:1,syn:"Patrick Bateman é um executivo de Wall Street obcecado por aparência, cartões de visita — e assassinatos.",w:"American_Psycho_(film)"},
+{id:"howl",t:"Howl's Moving Castle",br:"O Castelo Animado",y:2004,d:"Hayao Miyazaki",c:["Chieko Baisho","Takuya Kimura"],g:["animação","fantasia","romance"],min:119,m:["confortável","emocionante"],f:"popular",a:"nom",aw:"indicação ao Oscar de Animação",s:["feliz"],h:["relacoes"],p:"medio",k:["trilha","direcao"],crit:1,syn:"Amaldiçoada a virar uma idosa, a jovem Sophie vai parar no castelo ambulante do misterioso mago Howl.",w:"Howl's_Moving_Castle_(film)"},
+{id:"heron",t:"The Boy and the Heron",br:"O Menino e a Garça",y:2023,d:"Hayao Miyazaki",c:["Soma Santoki","Masaki Suda"],g:["animação","fantasia"],min:124,m:["estranho","emocionante"],f:"popular",a:"win",aw:"Oscar de Melhor Animação",s:["pensar"],h:["amadurecimento","misterio"],p:"lento",k:["direcao","trilha"],crit:1,syn:"De luto pela mãe, um menino segue uma garça falante até um mundo onde vivos e mortos se cruzam.",w:"The_Boy_and_the_Heron"},
+{id:"silentvoice",t:"A Silent Voice",br:"A Voz do Silêncio",y:2016,d:"Naoko Yamada",c:["Miyu Irino","Saori Hayami"],g:["animação","drama"],min:130,m:["emocionante"],f:"escondido",a:"",aw:"",s:["chorar"],h:["amadurecimento","relacoes"],p:"medio",k:["roteiro"],crit:1,syn:"Anos depois de praticar bullying com uma colega surda, um garoto isolado tenta se redimir.",w:"A_Silent_Voice_(film)"},
+{id:"suzume",t:"Suzume",br:"Suzume",y:2022,d:"Makoto Shinkai",c:["Nanoka Hara","Hokuto Matsumura"],g:["animação","aventura","fantasia"],min:122,m:["emocionante","leve"],f:"popular",a:"fest",aw:"competição em Berlim",s:["chorar","feliz"],h:["amadurecimento"],p:"rapido",k:["fotografia","trilha"],crit:1,syn:"Uma estudante atravessa o Japão fechando portas misteriosas que liberam desastres — ao lado de um rapaz transformado em cadeira.",w:"Suzume_(film)"},
+{id:"perfectblue",t:"Perfect Blue",br:"Perfect Blue",y:1997,d:"Satoshi Kon",c:["Junko Iwao"],g:["animação","suspense","terror"],min:81,m:["estranho","tenso"],f:"cult",a:"",aw:"",s:["choque"],h:["twist","misterio"],p:"rapido",k:["direcao"],crit:1,pol:1,syn:"Uma cantora pop vira atriz e passa a ser perseguida por um fã — e pela própria sensação de não saber mais o que é real.",w:"Perfect_Blue"},
+{id:"harrysally",t:"When Harry Met Sally...",br:"Harry e Sally: Feitos um para o Outro",y:1989,d:"Rob Reiner",c:["Billy Crystal","Meg Ryan"],g:["comédia","romance"],min:96,m:["leve","confortável"],f:"classico",a:"nom",aw:"indicação ao Oscar de Roteiro",s:["feliz","conversar"],h:["relacoes"],p:"medio",k:["roteiro","atuacao"],crit:1,syn:"Homens e mulheres podem ser só amigos? Harry e Sally passam doze anos discutindo isso.",w:"When_Harry_Met_Sally..."},
+{id:"clueless",t:"Clueless",br:"As Patricinhas de Beverly Hills",y:1995,d:"Amy Heckerling",c:["Alicia Silverstone","Paul Rudd","Brittany Murphy"],g:["comédia"],min:97,m:["leve"],f:"cult",a:"",aw:"",s:["feliz"],h:["amadurecimento"],p:"rapido",k:["roteiro"],crit:1,syn:"Cher, a garota mais popular de Beverly Hills, decide transformar a aluna nova — e descobre que não entende nada de si mesma.",w:"Clueless"},
+{id:"abouttime",t:"About Time",br:"Questão de Tempo",y:2013,d:"Richard Curtis",c:["Domhnall Gleeson","Rachel McAdams","Bill Nighy"],g:["romance","comédia","fantasia"],min:123,m:["confortável","emocionante"],f:"popular",a:"",aw:"",s:["chorar","feliz"],h:["relacoes"],p:"medio",k:["roteiro"],crit:0,syn:"Aos 21 anos, Tim descobre que os homens da família podem voltar no tempo. Ele usa isso para tentar acertar no amor.",w:"About_Time_(2013_film)"},
+{id:"scottpilgrim",t:"Scott Pilgrim vs. the World",br:"Scott Pilgrim Contra o Mundo",y:2010,d:"Edgar Wright",c:["Michael Cera","Mary Elizabeth Winstead"],g:["comédia","aventura","romance"],min:112,m:["leve","estranho"],f:"cult",a:"",aw:"",s:["feliz"],h:["relacoes"],p:"rapido",k:["direcao","trilha"],crit:1,syn:"Para namorar Ramona, Scott precisa derrotar os sete ex malvados dela, como num videogame.",w:"Scott_Pilgrim_vs._the_World"},
+{id:"juno",t:"Juno",br:"Juno",y:2007,d:"Jason Reitman",c:["Elliot Page","Michael Cera","Jennifer Garner"],g:["comédia","drama"],min:96,m:["leve","confortável"],f:"popular",a:"win",aw:"Oscar de Roteiro Original",s:["feliz","chorar"],h:["amadurecimento"],p:"medio",k:["roteiro","atuacao"],crit:1,syn:"Grávida aos 16 anos, Juno decide procurar o casal perfeito para adotar o bebê.",w:"Juno_(film)"},
+{id:"crazystupid",t:"Crazy, Stupid, Love",br:"Amor a Toda Prova",y:2011,d:"Glenn Ficarra e John Requa",c:["Steve Carell","Ryan Gosling","Emma Stone","Julianne Moore"],g:["comédia","romance"],min:118,m:["leve","confortável"],f:"popular",a:"",aw:"",s:["feliz"],h:["relacoes","twist"],p:"medio",k:["roteiro"],crit:0,syn:"Recém-separado, um pai de família aprende a paquerar com um conquistador profissional.",w:"Crazy,_Stupid,_Love"},
+{id:"goodtime",t:"Good Time",br:"Bom Comportamento",y:2017,d:"Josh e Benny Safdie",c:["Robert Pattinson","Benny Safdie"],g:["crime","suspense"],min:101,m:["tenso"],f:"cult",a:"fest",aw:"competição em Cannes",s:["choque"],h:["personagens"],p:"rapido",k:["trilha","atuacao"],crit:1,syn:"Depois de um assalto que dá errado, um ladrão tem uma noite para tirar o irmão da cadeia.",w:"Good_Time_(film)"},
+{id:"wolf",t:"The Wolf of Wall Street",br:"O Lobo de Wall Street",y:2013,d:"Martin Scorsese",c:["Leonardo DiCaprio","Jonah Hill","Margot Robbie"],g:["comédia","crime"],min:180,m:["emocionante"],f:"popular",a:"nom",aw:"5 indicações ao Oscar",s:["conversar","choque"],h:["personagens"],p:"rapido",k:["atuacao","direcao"],crit:1,pol:1,syn:"A ascensão e a queda de Jordan Belfort, corretor que enriqueceu com fraude e excesso nos anos 90.",w:"The_Wolf_of_Wall_Street_(2013_film)"},
+{id:"br2049",t:"Blade Runner 2049",br:"Blade Runner 2049",y:2017,d:"Denis Villeneuve",c:["Ryan Gosling","Harrison Ford","Ana de Armas"],g:["ficção científica","suspense"],min:164,m:["estranho"],f:"cult",a:"win",aw:"2 Oscars, incluindo Fotografia",s:["pensar"],h:["misterio","personagens"],p:"lento",k:["fotografia","trilha"],crit:1,syn:"Trinta anos depois do original, um novo caçador de androides descobre um segredo capaz de abalar a sociedade.",w:"Blade_Runner_2049"},
+{id:"joker",t:"Joker",br:"Coringa",y:2019,d:"Todd Phillips",c:["Joaquin Phoenix","Robert De Niro"],g:["drama","crime","suspense"],min:122,m:["tenso","estranho"],f:"popular",a:"win",aw:"Leão de Ouro + 2 Oscars, incluindo Melhor Ator",s:["choque","conversar"],h:["personagens"],p:"lento",k:["atuacao","trilha"],crit:0,pol:1,syn:"Gotham, 1981. Um comediante fracassado e ignorado por todos começa a se transformar no Coringa.",w:"Joker_(2019_film)"},
+{id:"fightclub",t:"Fight Club",br:"Clube da Luta",y:1999,d:"David Fincher",c:["Brad Pitt","Edward Norton","Helena Bonham Carter"],g:["drama","suspense"],min:139,m:["estranho","tenso"],f:"cult",a:"nom",aw:"indicação ao Oscar de Edição de Som",s:["choque","conversar"],h:["twist","personagens"],p:"rapido",k:["roteiro","direcao"],crit:1,pol:1,syn:"Um funcionário insone conhece um vendedor de sabão carismático e, juntos, criam um clube de luta clandestino.",w:"Fight_Club"},
+{id:"oldboy",t:"Oldboy",br:"Oldboy",y:2003,d:"Park Chan-wook",c:["Choi Min-sik","Yoo Ji-tae"],g:["suspense","crime"],min:120,m:["tenso","estranho"],f:"cult",a:"fest",aw:"Grande Prêmio em Cannes",s:["choque"],h:["twist","misterio"],p:"rapido",k:["direcao"],crit:1,pol:1,syn:"Preso num quarto por 15 anos sem saber por quê, um homem é solto de repente e tem cinco dias para descobrir quem fez isso.",w:"Oldboy_(2003_film)"}
+];
+const byId=Object.fromEntries(M.map(m=>[m.id,m]));
+
+/* =========================================================
+   PERGUNTAS — cada opção tem uma função de pontuação.
+   score(m) devolve [pontos, motivo?]
+   ========================================================= */
+const era=y=>y>=2015?"recente":y>=2000?"2000s":y>=1990?"90s":"antigo";
+const has=(arr,v)=>(arr||[]).includes(v);
+const any=()=>[0];
+
+function opt(l,score){return{l,score}}
+function gen(g){return opt(g,m=>has(m.g,g)?[4,`é ${g}, como você pediu`]:[-3])}
+function eraO(l,k,txt){return opt(l,m=>era(m.y)===k?[3,txt]:[-1])}
+function moodO(l){return opt(l,m=>has(m.m,l)?[3,`tem o clima ${l} que você procura`]:[0])}
+function feelO(l,k,txt){return opt(l,m=>has(m.s,k)?[3,txt]:[0])}
+function storyO(l,k,txt){return opt(l,m=>has(m.h,k)?[3,txt]:[0])}
+function craftO(l,k,txt){return opt(l,m=>has(m.k,k)?[3,txt]:[0])}
+function dirO(name){return opt(name,m=>m.d===name?[8,`é dirigido por ${name}`]:[0])}
+function actO(name){return opt(name,m=>has(m.c,name)?[7,`tem ${name} no elenco`]:[0])}
+
+const LEVELS={
+ basic:{name:"básico",ic:"✦",color:"#f4b84e",desc:"gênero, época, clima, duração e se você quer um clássico ou uma descoberta.",time:"~1 min",qs:[
+  {q:"qual gênero te atrai mais?",hint:"escolha o que mais combina com o seu momento.",o:[gen("drama"),gen("comédia"),gen("terror"),gen("ficção científica"),gen("aventura"),gen("romance"),gen("animação"),gen("suspense"),gen("guerra"),opt("outro / tudo",any)]},
+  {q:"de que época?",hint:"cada década tem sua cara.",o:[eraO("algo recente","recente","é recente (de "+"2015 pra cá)"),eraO("anos 2000","2000s","é dos anos 2000"),eraO("anos 90","90s","é dos anos 90"),eraO("antes de 1990","antigo","é uma joia de antes de 1990"),opt("tanto faz",any)]},
+  {q:"que clima você procura?",hint:"pensa em como você quer passar as próximas duas horas.",o:[moodO("leve"),moodO("emocionante"),moodO("estranho"),moodO("tenso"),moodO("confortável"),opt("não sei",any)]},
+  {q:"quanto tempo você tem?",hint:"sem julgamentos.",o:[
+    opt("até 1h40",m=>m.min<=100?[4,`tem só ${fmtMin(m.min)}`]:[-5]),
+    opt("até 2h",m=>m.min<=120?[3,`cabe no seu tempo (${fmtMin(m.min)})`]:[-4]),
+    opt("mais de 2h, bora",m=>m.min>=125?[3,`é um filmão de ${fmtMin(m.min)}`]:[0]),
+    opt("tanto faz",any)]},
+  {q:"quer algo conhecido ou uma descoberta?",hint:"",o:[
+    opt("clássico",m=>m.f==="classico"?[3,"é um clássico"]:[-1]),
+    opt("cult",m=>m.f==="cult"?[3,"é cult"]:[-1]),
+    opt("popular",m=>m.f==="popular"?[3,"todo mundo comentou"]:[-1]),
+    opt("fora do óbvio",m=>m.f==="escondido"?[4,"é fora do óbvio"]:m.f==="cult"?[2,"está longe do óbvio"]:[-2]),
+    opt("surpreenda-me",any)]}
+ ]},
+ medium:{name:"médio",ic:"🎬",color:"#f25b58",desc:"trama, temas, sensação, premiações e ritmo.",time:"~2 min",qs:[
+  {q:"o que você quer sentir depois?",hint:"o filme termina, a tela apaga… e aí?",o:[feelO("quero pensar","pensar","vai te deixar pensando"),feelO("quero chorar","chorar","tem tudo pra te fazer chorar"),feelO("quero ficar feliz","feliz","é daqueles que deixam o dia melhor"),feelO("quero ficar em choque","choque","vai te deixar em choque"),feelO("quero conversar sobre ele","conversar","rende muita conversa depois")]},
+  {q:"que tipo de história te prende?",hint:"",o:[storyO("personagens complexos","personagens","tem personagens complexos"),storyO("plot twist","twist","tem uma virada que você não espera"),storyO("relações humanas","relacoes","é sobre relações humanas"),storyO("mistério","misterio","tem um mistério no centro"),storyO("amadurecimento","amadurecimento","é uma jornada de amadurecimento")]},
+  {q:"e os filmes premiados?",hint:"",o:[
+    opt("adoro",m=>m.a==="win"?[3,`venceu: ${m.aw}`]:m.a?[2,m.aw]:[-1]),
+    opt("gosto, mas não é essencial",m=>m.a?[1]:[0]),
+    opt("prefiro os esquecidos",m=>!m.a||m.a==="fest"?[3,"passou longe dos holofotes do Oscar"]:m.a==="win"?[-2]:[0]),
+    opt("tanto faz",any)]},
+  {q:"o filme pode ser lento?",hint:"",o:[
+    opt("sim, se valer a pena",m=>m.p==="lento"?[2,"tem um ritmo contemplativo que vale a pena"]:[0]),
+    opt("prefiro ritmo médio",m=>m.p==="medio"?[2,"tem ritmo equilibrado"]:m.p==="lento"?[-1]:[0]),
+    opt("quero algo que me prenda logo",m=>m.p==="rapido"?[3,"te prende desde o começo"]:m.p==="lento"?[-3]:[0])]},
+  {q:"quer algo que muita gente já comentou?",hint:"",o:[
+    opt("sim",m=>m.f==="popular"||m.f==="classico"?[2,"é muito comentado"]:[-1]),
+    opt("não",m=>m.f==="cult"||m.f==="escondido"?[2,"não está em todas as rodas de conversa"]:[0]),
+    opt("quero descobrir algo escondido",m=>m.f==="escondido"?[4,"é uma pérola escondida"]:m.f==="popular"?[-2]:[0])]}
+ ]},
+ winner:{name:"winner",ic:"🏆",color:"#e8c27a",desc:"diretores, atores, prêmios, ofício e legado.",time:"~3 min",qs:[
+  {q:"qual cineasta te interessa?",hint:"vale muito na pontuação.",o:[...["Greta Gerwig","Christopher Nolan","Sofia Coppola","Bong Joon-ho","Hayao Miyazaki","Alfred Hitchcock","David Fincher","Wes Anderson","Walter Salles","Ari Aster","Yorgos Lanthimos","Damien Chazelle","Stanley Kubrick","Martin Scorsese","Denis Villeneuve","Sean Baker","Céline Sciamma","Luca Guadagnino","Edward Berger","Makoto Shinkai"].map(dirO),opt("não tenho preferência",any)]},
+  {q:"você quer um filme premiado?",hint:"",o:[
+    opt("vencedor do Oscar",m=>m.a==="win"?[4,`venceu: ${m.aw}`]:[-2]),
+    opt("indicado ao Oscar",m=>m.a==="nom"?[4,m.aw]:m.a==="win"?[1]:[-1]),
+    opt("outros festivais",m=>m.a==="fest"||/Cannes|Berlim|Palma|Veneza/.test(m.aw)?[4,`reconhecido: ${m.aw}`]:[-1]),
+    opt("não importa",any)]},
+  {q:"o que pesa mais na escolha?",hint:"o ponto forte do filme.",o:[craftO("direção","direcao","tem uma direção marcante"),craftO("roteiro","roteiro","tem um roteiro afiado"),craftO("atuação","atuacao","tem atuações memoráveis"),craftO("fotografia","fotografia","cada cena é uma pintura"),craftO("trilha sonora","trilha","tem uma trilha sonora inesquecível")]},
+  {q:"quer ver alguém em cena?",hint:"",o:[...["Saoirse Ronan","Emma Stone","Cillian Murphy","Timothée Chalamet","Florence Pugh","Song Kang-ho","Fernanda Montenegro","Harrison Ford","Jim Carrey","Willem Dafoe","Ryan Gosling","Jake Gyllenhaal","Leonardo DiCaprio","Robin Williams","Zendaya","Robert Pattinson","Joseph Gordon-Levitt","Christian Bale"].map(actO),opt("tanto faz",any)]},
+  {q:"qual tipo de legado te interessa?",hint:"",o:[
+    opt("clássico obrigatório",m=>m.f==="classico"?[3,"é um clássico obrigatório"]:[-1]),
+    opt("cultuado com o tempo",m=>m.f==="cult"?[3,"virou cult com o tempo"]:[-1]),
+    opt("obra que divide opiniões",m=>m.pol?[3,"divide opiniões (e isso é bom)"]:[-1]),
+    opt("queridinho da crítica",m=>m.crit&&m.f!=="popular"?[3,"é queridinho da crítica"]:m.crit?[1]:[-1]),
+    opt("descoberta total",m=>m.f==="escondido"?[4,"é uma descoberta total"]:[-2])]}
+ ]}
+};
+
+
+/* =========================================================
+   ÍCONES (traço fino, sem emoji)
+   ========================================================= */
+const IC={
+ home:'<path d="M3.5 10.5 12 3.5l8.5 7V20a.5.5 0 0 1-.5.5h-5v-6h-6v6H4a.5.5 0 0 1-.5-.5z"/>',
+ bookmark:'<path d="M6.5 3.5h11v17L12 16.5l-5.5 4z"/>',
+ compass:'<circle cx="12" cy="12" r="8.5"/><path d="m15.2 8.8-1.9 4.5-4.5 1.9 1.9-4.5z"/>',
+ user:'<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.1-3.6 4-5.5 7.5-5.5s6.4 1.9 7.5 5.5"/>',
+ back:'<path d="M14.5 5.5 8 12l6.5 6.5"/>',
+ close:'<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
+ search:'<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>',
+ sliders:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+ shuffle:'<path d="M3.5 7H6c4.5 0 6.5 10 11 10h3.5M3.5 17H6c1.6 0 2.8-1.3 3.8-3M14.2 10c1-1.7 2.2-3 3.8-3h2.5M18 4.5 20.5 7 18 9.5M18 14.5l2.5 2.5-2.5 2.5"/>',
+ arrow:'<path d="M7 17 17 7M8.5 7H17v8.5"/>',
+ chev:'<path d="m9.5 5.5 6.5 6.5-6.5 6.5"/>',
+ check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',
+ refresh:'<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4.5v4h-4"/>',
+ clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+ award:'<circle cx="12" cy="9" r="5"/><path d="M8.7 12.8 7.5 20.5l4.5-2.5 4.5 2.5-1.2-7.7"/>',
+ gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/>',
+ more:'<circle cx="5.5" cy="12" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/><circle cx="18.5" cy="12" r="1" fill="currentColor"/>',
+ edit:'<path d="M4.5 19.5h4l10-10-4-4-10 10z"/>',
+ download:'<path d="M12 4v11M7 10.5l5 5 5-5M5 19.5h14"/>',
+ trash:'<path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13"/>',
+ heart:'<path d="M12 19.5s-7-4.3-8.6-8.4C2.2 8 4.1 5 7.1 5c1.9 0 3.2 1 4.9 2.8C13.7 6 15 5 16.9 5c3 0 4.9 3 3.7 6.1C19 15.2 12 19.5 12 19.5z"/>',
+ play:'<path d="M8 5.5v13l10.5-6.5z" fill="currentColor" stroke="none"/>',
+ star:'<path d="m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" fill="currentColor" stroke="none"/>'
+};
+function ic(n,s=20){return`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${IC[n]||""}</svg>`}
+function paintIcons(root=document){root.querySelectorAll("[data-i]").forEach(el=>{el.innerHTML=ic(el.dataset.i,+el.dataset.s||20);el.removeAttribute("data-i")})}
+
+/* =========================================================
+   AJUSTES NOS NÍVEIS (texto do catálogo vem do bloco acima)
+   ========================================================= */
+Object.assign(LEVELS.basic,{name:"Básico",desc:"Gênero, época, clima, duração e se você quer um clássico ou uma descoberta.",time:"1 min",n:1});
+Object.assign(LEVELS.medium,{name:"Médio",desc:"O que você quer sentir, tipo de história, prêmios e ritmo.",time:"2 min",n:2});
+Object.assign(LEVELS.winner,{name:"Winner",desc:"Diretores, atores, Oscar, ofício e legado.",time:"3 min",n:3});
+const ESSENTIALS=["chihiro","parasita","cidade","casablanca","pulp","psycho","2001","amelie","central","rearwindow"];
+
+/* =========================================================
+   ESTADO
+   ========================================================= */
+const KEY="cineSorte.v2";
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||null}catch(e){return null}}
+let S=Object.assign({onboarded:false,name:"",handle:"",list:[],history:[],posterCache:{}},load()||{});
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function newEntry(id,status,extra){return Object.assign({id,status,rating:0,note:"",fav:false,added:Date.now(),fromRec:false},extra||{})}
+function movieOf(e){return e.custom?e.custom:byId[e.id]}
+function entry(id){return S.list.find(e=>e.id===id)}
+const watchedSet=()=>new Set(S.list.filter(e=>e.status==="visto").map(e=>e.id));
+
+let level=null,qi=0,answers=[],ranking=[],stackIdx=0,detail=null,detailFrom="home",listTab="visto",editing=null,current="home";
+
+/* =========================================================
+   UTILS
+   ========================================================= */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const cap=s=>s?s.charAt(0).toUpperCase()+s.slice(1):s;
+function fmtMin(n){if(!n)return"";const h=Math.floor(n/60),m=n%60;return h?`${h}h${m?" "+m+"min":""}`:`${m}min`}
+function starRow(n,s=13){return`<div class="stars">${[1,2,3,4,5].map(i=>`<span class="${i<=n?"":"off"}">${ic("star",s)}</span>`).join("")}</div>`}
+function toast(t){const el=$("toast");el.innerHTML=ic("check",16)+esc(t);el.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("show"),2000)}
+function hash(s){let h=7;for(const c of String(s))h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)}
+const initials=n=>(n||"").split(" ").filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase();
+
+/* =========================================================
+   PÔSTER: tipográfico por padrão, real (Wikipedia) quando der
+   ========================================================= */
+const TONES=[["#2a3542","#6d8aa3"],["#3a2c24","#b98a5e"],["#2d2a3c","#8a7fb8"],["#233229","#6f9a7c"],["#3b2328","#b56b73"],["#33302a","#a59a7d"],["#1e2b33","#5b98a8"],["#3a3122","#c4a050"]];
+const tone=m=>TONES[hash(m.t)%TONES.length];
+function posterURL(m){const u=m&&m.w&&S.posterCache[m.w];return u&&u!=="x"?u:null}
+function posterHTML(m,size="md",attrs=""){
+  const [a,b]=tone(m),h=hash(m.t),src=posterURL(m);
+  const bg=`radial-gradient(120% 80% at ${15+h%70}% 0%,${b}cc,transparent 60%),linear-gradient(170deg,${a},#0b0b0c 90%)`;
+  const T=m.br||m.t||"",len=T.length>28?"xlong":T.length>15?"long":"";
+  return`<div class="poster ${size} ${len}" ${attrs} style="background:${bg}">
+    <div class="gen"><div class="pm" style="margin-bottom:8px">${esc(m.d||"")}</div><div class="pt">${esc(T)}</div><div class="pm" style="margin-top:8px">${esc(m.y||"")}</div></div>
+    ${m.w?`<img alt="" referrerpolicy="no-referrer" ${src?`src="${esc(src)}" class="ok"`:`data-wiki="${esc(m.w)}"`}>`:""}
+  </div>`;
+}
+const pending={};
+function hydratePosters(){
+  document.querySelectorAll("img[data-wiki]").forEach(img=>{
+    const w=img.dataset.wiki;img.removeAttribute("data-wiki");
+    img.onload=()=>img.classList.add("ok");img.onerror=()=>img.remove();
+    if(S.posterCache[w]==="x")return;
+    (pending[w]=pending[w]||fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(w)}`)
+      .then(r=>r.ok?r.json():null).then(j=>{const u=j&&(j.thumbnail?.source||j.originalimage?.source);
+        S.posterCache[w]=u?u.replace(/\/(\d+)px-/,"/600px-"):"x";save();return S.posterCache[w]}).catch(()=>null))
+      .then(u=>{if(u&&u!=="x"){img.src=u;if(ambientMovie&&ambientMovie.w===w)setAmbient(ambientMovie,true)}});
+  });
+}
+
+/* fundo ambiente: a cor do pôster vaza pelo topo da tela */
+let ambientMovie=null;
+function setAmbient(m,force){
+  if(!force&&ambientMovie===m)return;ambientMovie=m;
+  const box=$("ambient"),el=document.createElement("div");el.className="amb";
+  if(m){const u=posterURL(m),[a,b]=tone(m);el.style.background=u?`url("${u}") center 20%/cover`:`radial-gradient(60% 60% at 30% 30%,${b},transparent),radial-gradient(60% 60% at 75% 40%,${a},transparent)`}
+  box.appendChild(el);requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add("on")));
+  [...box.children].slice(0,-1).forEach(o=>{o.classList.remove("on");setTimeout(()=>o.remove(),900)});
+}
+
+/* =========================================================
+   NAVEGAÇÃO
+   ========================================================= */
+const TAB_SCREENS=["home","list","profile"];
+function go(id){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  $(id).classList.add("active");window.scrollTo(0,0);current=id;
+  $("tabbar").classList.toggle("hide",!TAB_SCREENS.includes(id));
+  document.querySelectorAll(".tabbar button").forEach(b=>b.classList.toggle("on",b.dataset.go===id));
+  ({home:renderHome,list:renderList,profile:renderProfile,quizLevel:renderLevels})[id]?.();
+  if(["list","profile","quizLevel","quiz"].includes(id))setAmbient(null);
+  paintIcons();hydratePosters();
+}
+
+/* =========================================================
+   SPLASH
+   ========================================================= */
+function renderSplash(){
+  const ids=M.map(m=>m.id);const col=k=>{const a=ids.filter((_,i)=>i%3===k).slice(0,8);return[...a,...a].map(id=>posterHTML(byId[id],"md")).join("")};
+  $("marquee").innerHTML=[0,1,2].map(k=>`<div class="col">${col(k)}</div>`).join("");
+}
+function finishSplash(){openNameSheet(true)}
+
+/* =========================================================
+   HOME
+   ========================================================= */
+function dailyPick(){const w=watchedSet();const pool=M.filter(m=>!w.has(m.id));const d=Math.floor(Date.now()/864e5);return(pool.length?pool:M)[d%(pool.length||M.length)]}
+function renderHome(){
+  const h=new Date().getHours();
+  $("hAvatar").textContent=initials(S.name)||"·";
+  $("hGreet").textContent=h<12?"Bom dia":h<18?"Boa tarde":"Boa noite";
+  $("hName").textContent=S.name?S.name.split(" ")[0]:"Bem-vinda(o)";
+  const f=dailyPick();setAmbient(f);
+  $("feature").innerHTML=`<button class="feature tap" onclick="openDetail('${f.id}',{from:'home',label:'Filme do dia'})">
+    <div class="bgp">${posterHTML(f,"lg")}</div><div class="shade"></div>
+    <div class="top"><span class="pill">${ic("clock",13)}${fmtMin(f.min)}</span><span class="arrow-btn">${ic("arrow",22)}</span></div>
+    <div class="bottom"><h2>${esc(f.br)}</h2><div class="meta"><span class="pill">${f.y}</span><span class="pill">${esc(cap(f.g[0]))}</span>${f.a==="win"?`<span class="pill accent">${ic("award",13)}Oscar</span>`:""}</div></div></button>`;
+  const items=[...S.list].sort((a,b)=>b.added-a.added).slice(0,12);
+  $("hList").innerHTML=items.length?`<div class="row list-row">${items.map(e=>`<button class="tap" onclick="openDetail('${e.id}',{from:'home'})">${posterHTML(movieOf(e),"sm")}</button>`).join("")}</div>`
+    :`<div class="empty">Sua lista está vazia. Salve uma recomendação e ela aparece aqui.</div>`;
+  $("hTop").innerHTML=ESSENTIALS.map((id,i)=>`<button class="top10 tap" onclick="openDetail('${id}',{from:'home'})"><span class="n">${i+1}</span>${posterHTML(byId[id],"sm")}</button>`).join("");
+}
+
+/* busca no catálogo inteiro */
+function openSearch(){
+  openSheet(`<h3>Buscar</h3><p class="muted" style="font-size:14px;margin:6px 0 14px">Título, diretor ou ator.</p>
+    <input class="input" id="cs" placeholder="Ex.: Bong Joon-ho" oninput="catalogSearch()" autocomplete="off"><div class="results" id="csr"></div>`);
+  catalogSearch();setTimeout(()=>$("cs").focus(),300);
+}
+function catalogSearch(){const q=($("cs").value||"").toLowerCase().trim();
+  const r=M.filter(m=>!q||[m.t,m.br,m.d,...m.c].join(" ").toLowerCase().includes(q)).slice(0,q?12:6);
+  $("csr").innerHTML=r.map(m=>`<button class="tap" onclick="closeSheet();openDetail('${m.id}',{from:current})">${posterHTML(m,"xs")}<div><b>${esc(m.br)}</b><small>${m.y} · ${esc(m.d)}</small></div></button>`).join("")||`<p class="muted" style="font-size:14px">Nada encontrado.</p>`;hydratePosters()}
+
+/* =========================================================
+   QUIZ
+   ========================================================= */
+function renderLevels(){
+  $("levels").innerHTML=Object.entries(LEVELS).map(([k,L])=>`<button class="level tap ${level===k?"sel":""}" onclick="pickLevel('${k}')">
+    <div class="sig">${[1,2,3].map(i=>`<i class="${i<=L.n?"f":""}" style="height:${6+i*6}px"></i>`).join("")}</div>
+    <div class="tx"><b>${L.name}</b><small>${L.desc}</small></div>
+    <div class="meta"><span class="tick">${level===k?ic("check",14):""}</span><span class="t">${L.time}</span></div></button>`).join("");
+  $("levelGo").disabled=!level;
+}
+function pickLevel(k){level=k;renderLevels()}
+function startQuiz(){if(!level)return;qi=0;answers=[];$("qLevel").textContent=LEVELS[level].name;go("quiz");renderQuestion()}
+function renderQuestion(){
+  const qs=LEVELS[level].qs,q=qs[qi];
+  $("segs").innerHTML=qs.map((_,i)=>`<i class="${i<=qi?"f":""}"></i>`).join("");
+  $("qcount").textContent=`${String(qi+1).padStart(2,"0")} / ${String(qs.length).padStart(2,"0")}`;
+  $("question").textContent=cap(q.q);$("qhint").textContent=cap(q.hint||"");
+  $("answers").innerHTML=q.o.map((o,i)=>`<button class="chip tap ${answers[qi]===i?"sel":""} ${o.score===any?"soft":""}" onclick="pick(${i})">${esc(cap(o.l))}</button>`).join("");
+  $("nextBtn").textContent=qi===qs.length-1?"Ver recomendações":"Próxima";
+  $("nextBtn").disabled=answers[qi]===undefined;
+}
+function slide(dir,fn){const b=$("qbody");b.classList.add("out");b.style.transform=`translateX(${dir*-28}px)`;
+  setTimeout(()=>{fn();b.classList.remove("out");b.classList.add("in");b.style.transform=`translateX(${dir*28}px)`;
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{b.classList.remove("in");b.style.transform=""}))},200)}
+function pick(i){answers[qi]=i;
+  document.querySelectorAll("#answers .chip").forEach((c,k)=>c.classList.toggle("sel",k===i));$("nextBtn").disabled=false;
+  clearTimeout(pick.t);pick.t=setTimeout(()=>{if(current==="quiz"&&answers[qi]===i)nextQuestion()},380)}
+function nextQuestion(){if(answers[qi]===undefined)return;clearTimeout(pick.t);
+  if(qi<LEVELS[level].qs.length-1)slide(1,()=>{qi++;renderQuestion()});else recommend()}
+function prevQuestion(){clearTimeout(pick.t);if(qi>0)slide(-1,()=>{qi--;renderQuestion()});else go("quizLevel")}
+
+function recommend(){
+  const qs=LEVELS[level].qs,w=watchedSet();
+  const maxP=qs.reduce((s,q,i)=>s+Math.max(0,...M.map(m=>q.o[answers[i]].score(m)[0])),0)||1;
+  ranking=M.filter(m=>!w.has(m.id)).map(m=>{let sc=0,why=[];
+    qs.forEach((q,i)=>{const[p,r]=q.o[answers[i]].score(m);sc+=p;if(p>0&&r)why.push(cap(r))});
+    if(m.crit)sc+=.5;
+    return{m,s:sc+Math.random()*1.5,why,pct:Math.max(40,Math.min(99,Math.round(50+sc/maxP*50)))}}).sort((a,b)=>b.s-a.s).slice(0,5);
+  S.history.unshift({level,date:Date.now(),answers:qs.map((q,i)=>[cap(q.q),cap(q.o[answers[i]].l)]),top:ranking[0]?.m.id});S.history=S.history.slice(0,15);save();
+  go("result");buildStack();
+}
+
+/* =========================================================
+   PILHA VERTICAL (o card de cima sai, o de baixo sobe)
+   ========================================================= */
+let SH=0,cardW=0,cardH=0;
+function buildStack(){
+  const st=$("stack");
+  st.innerHTML=`<div class="stack-view">${ranking.map((r,i)=>`<div class="scard" data-k="${i}" onclick="cardTap(${i})">
+      ${posterHTML(r.m,"xl")}
+      <div class="tags"><span class="pill accent num">${r.pct}%</span><span class="pill">${ic("clock",12)}${fmtMin(r.m.min)}</span></div><div class="shade"></div></div>`).join("")}<div class="dots">${ranking.map(()=>"<i></i>").join("")}</div></div>
+    <div class="spacer"></div>${ranking.map((_,i)=>`<div class="snap" data-k="${i}"></div>`).join("")}`;
+  st.scrollTop=0;stackIdx=-1;layoutStack();st.onscroll=()=>requestAnimationFrame(updateStack);
+  hydratePosters();
+}
+function layoutStack(){
+  const st=$("stack");if(!st.firstChild)return;SH=st.clientHeight;
+  const peek=Math.min(34,SH*.07);cardH=Math.min(SH-peek*2-16,(Math.min(st.clientWidth,430)-96)*1.5);cardW=cardH/1.5;
+  st.querySelectorAll(".scard").forEach(c=>{c.style.width=cardW+"px";c.style.height=cardH+"px";c.style.marginLeft=(-cardW/2)+"px";c.style.top=((SH-cardH-peek*2)/2)+"px"});
+  st.querySelector(".spacer").style.height=(SH*(ranking.length-1))+"px";
+  st.querySelectorAll(".snap").forEach((s,i)=>{s.style.top=(i*SH)+"px";s.style.height=SH+"px"});
+  updateStack();
+}
+function updateStack(){
+  const st=$("stack");if(!SH)return;const pos=st.scrollTop/SH,peek=Math.min(34,SH*.07);
+  st.querySelectorAll(".scard").forEach((c,i)=>{
+    const p=i-pos;let ty,sc,rx,op,dark;
+    if(p<0){ty=p*cardH*1.08;sc=1+p*.05;rx=-p*12;op=p>-.65?1:Math.max(0,(1+p)/.35);dark=0}
+    else{const q=Math.min(p,3);ty=q*peek;sc=1-q*.075;rx=Math.min(p,1)*-9;op=p>2.6?Math.max(0,3.2-p):1;dark=Math.min(.55,q*.28)}
+    c.style.transform=`translateY(${ty}px) scale(${sc}) rotateX(${rx}deg)`;c.style.opacity=op;c.style.zIndex=100-i;
+    c.querySelector(".shade").style.opacity=dark;
+  });
+  const idx=Math.max(0,Math.min(ranking.length-1,Math.round(pos)));
+  if(idx!==stackIdx){stackIdx=idx;showStackInfo()}
+}
+function showStackInfo(){
+  const r=ranking[stackIdx],m=r.m,info=$("rInfo");
+  info.classList.add("fade");
+  setTimeout(()=>{info.innerHTML=`<h2>${esc(m.br)}</h2><p><span class="match num">${r.pct}% compatível</span> · ${m.y} · ${esc(cap(m.g[0]))} · ${esc(m.d)}</p>`;info.classList.remove("fade")},140);
+  $("rCount").textContent=`${stackIdx+1} de ${ranking.length}`;
+  document.querySelectorAll("#stack .dots i").forEach((d,i)=>d.classList.toggle("on",i===stackIdx));
+  syncStackButtons();setAmbient(m);
+}
+function syncStackButtons(){const e=entry(ranking[stackIdx].m.id);
+  $("rSave").classList.toggle("on",!!e&&e.status==="quero");$("rSeen").classList.toggle("on",!!e&&e.status==="visto")}
+function cardTap(i){if(i===stackIdx)stackOpen();else $("stack").scrollTo({top:i*SH,behavior:"smooth"})}
+function stackOpen(){const r=ranking[stackIdx];openDetail(r.m.id,{from:"result",why:r.why,pct:r.pct,label:`Opção ${stackIdx+1} de ${ranking.length}`,rec:true})}
+function stackSave(){const m=ranking[stackIdx].m,e=entry(m.id);
+  if(e&&e.status==="quero"){S.list=S.list.filter(x=>x!==e);toast("Removido da lista")}else{upsert(m.id,"quero",true);toast("Salvo em Quero ver")}save();syncStackButtons()}
+function stackSeen(){const m=ranking[stackIdx].m;upsert(m.id,"visto",true);save();syncStackButtons();openEdit(m.id)}
+window.addEventListener("resize",()=>{if(current==="result")layoutStack()});
+
+/* =========================================================
+   SURPRESA
+   ========================================================= */
+let recentSurprise=[];
+function surprise(){
+  const w=watchedSet();let pool=M.filter(m=>!w.has(m.id)&&!recentSurprise.includes(m.id));
+  if(!pool.length)pool=M.filter(m=>!w.has(m.id));if(!pool.length){toast("Você já viu o catálogo inteiro");return}
+  const kinds=[...new Set(pool.map(m=>m.f))],k=kinds[Math.floor(Math.random()*kinds.length)];
+  const sub=pool.filter(m=>m.f===k),pk=sub[Math.floor(Math.random()*sub.length)];
+  recentSurprise=[pk.id,...recentSurprise].slice(0,8);
+  go("rolling");setAmbient(null);$("rollTxt").textContent="embaralhando o catálogo";
+  const rnd=()=>M[Math.floor(Math.random()*M.length)];
+  const deck=$("deck");deck.innerHTML=posterHTML(rnd(),"lg")+posterHTML(rnd(),"lg")+posterHTML(rnd(),"lg");
+  let n=0;const total=16;
+  (function tick(){
+    if(current!=="rolling")return;
+    const m=n<total?rnd():pk,tmp=document.createElement("div");tmp.innerHTML=posterHTML(m,"lg");
+    const el=tmp.firstElementChild;el.classList.add(n<total?"flip":"land");deck.lastElementChild.replaceWith(el);
+    if(n<total){n++;setTimeout(tick,60+n*n*1.4)}
+    else{$("rollTxt").textContent=pk.br;setAmbient(pk);hydratePosters();
+      const label={classico:"Um clássico",cult:"Um cult",popular:"Um que todo mundo comentou",escondido:"Algo fora do óbvio"}[pk.f];
+      setTimeout(()=>{if(current==="rolling")openDetail(pk.id,{from:"home",label:"Sorteio",why:[label+" escolhido ao acaso",pk.aw||null].filter(Boolean),surprise:true,rec:true})},900)}
+  })();
+}
+
+/* =========================================================
+   DETALHE
+   ========================================================= */
+function openDetail(id,ctx={}){
+  const e=entry(id);const m=e?movieOf(e):byId[id];if(!m)return;
+  if(e&&e.custom){openEdit(id);return}
+  detail={m,...ctx};detailFrom=ctx.from||"home";
+  go("detail");renderDetail();setAmbient(m);hydratePosters();
+}
+function renderDetail(){
+  const {m,why=[],pct,label,surprise:isS}=detail,e=entry(m.id);
+  $("dLabel").textContent=label||"";
+  $("dSave").classList.toggle("on",!!e);
+  const fame={classico:"Clássico",cult:"Cult",popular:"Popular",escondido:"Fora do óbvio"}[m.f];
+  $("dBody").innerHTML=`
+    <div class="d-hero"><div class="wrap">${posterHTML(m,"xl")}
+      <div class="tags">${pct?`<span class="pill accent num">${pct}% compatível</span>`:""}<span class="pill">${ic("clock",12)}${fmtMin(m.min)}</span></div>
+      <a class="pill watch tap" style="height:36px;padding:0 14px;color:inherit;text-decoration:none" href="https://www.justwatch.com/br/busca?q=${encodeURIComponent(m.t)}" target="_blank" rel="noopener">${ic("play",14)}Onde assistir</a></div></div>
+    <h1 class="d-title">${esc(m.br)}</h1>
+    <p class="d-sub">${[m.br!==m.t?m.t:null,m.y,m.d].filter(Boolean).map(esc).join(" · ")}</p>
+    <div class="d-tags">${m.g.map(g=>`<span class="pill">${esc(cap(g))}</span>`).join("")}<span class="pill">${fame}</span>${m.aw?`<span class="pill ${m.a==="win"?"accent":""}">${ic("award",13)}${esc(m.aw)}</span>`:""}</div>
+    <p class="d-syn">${esc(m.syn)}</p>
+    ${e&&e.status==="visto"?`<h3 class="d-h">Sua avaliação</h3><div class="review glass">${starRow(e.rating,16)}<div class="muted" style="font-size:14px;line-height:1.45">${esc(e.note)||"Sem comentário."}</div><button class="tap" style="align-self:flex-start;font-size:13px;color:var(--accent);font-weight:600" onclick="openEdit('${m.id}')">Editar</button></div>`:""}
+    ${why.length?`<h3 class="d-h">${isS?"Sobre o sorteio":"Por que combina com você"}</h3><div class="why">${why.slice(0,5).map((w,i)=>`<div><span>${String(i+1).padStart(2,"0")}</span>${esc(w)}</div>`).join("")}</div>`:""}
+    <h3 class="d-h">Elenco</h3><div class="cast">${m.c.map(c=>`<div><b>${initials(c)}</b>${esc(c)}</div>`).join("")}</div>
+    ${isS?`<button class="btn ghost tap" style="margin-top:28px" onclick="surprise()">${ic("shuffle",18)}Sortear outro</button>`:""}`;
+  const st=e?e.status:null;
+  $("dDock").innerHTML=`<div class="split">
+    <button class="a tap" onclick="toggleSave()">${st==="quero"?ic("check",18)+"Na lista":ic("bookmark",18)+"Quero ver"}</button>
+    <button class="b tap ${st==="visto"?"done":""}" onclick="markSeen()">${ic("check",18)}${st==="visto"?"Assistido":"Já vi"}</button></div>`;
+}
+function detailBack(){if(detailFrom==="result"){const k=stackIdx;go("result");layoutStack();$("stack").scrollTop=k*SH;stackIdx=-1;updateStack()}else go(detailFrom==="detail"?"home":detailFrom)}
+function upsert(id,status,rec){let e=entry(id);if(e)e.status=status;else{e=newEntry(id,status,{fromRec:!!rec});S.list.push(e)}return e}
+function toggleSave(){const m=detail.m,e=entry(m.id);
+  if(e&&e.status==="quero"){S.list=S.list.filter(x=>x!==e);toast("Removido da lista")}
+  else if(e&&e.status==="visto"){toast("Já está em Assistidos")}
+  else{upsert(m.id,"quero",detail.rec);toast("Salvo em Quero ver")}save();renderDetail()}
+function markSeen(){upsert(detail.m.id,"visto",detail.rec);save();renderDetail();openEdit(detail.m.id)}
+function watchNow(){window.open(`https://www.justwatch.com/br/busca?q=${encodeURIComponent(detail.m.t)}`,"_blank","noopener")}
+
+/* =========================================================
+   LISTA
+   ========================================================= */
+function toggleSearch(){const b=$("searchBox");b.classList.toggle("open");if(b.classList.contains("open"))$("searchInput").focus();else{$("searchInput").value="";renderList()}}
+function setTab(t){listTab=t;renderList(true)}
+function renderList(anim=true){
+  const tabs=[["visto","Assistidos"],["fav","Favoritos"],["quero","Quero ver"]];
+  const filt=t=>S.list.filter(e=>t==="fav"?e.fav:e.status===t);
+  $("tabs").innerHTML=`<span class="ind" id="ind"></span>`+tabs.map(([k,l])=>`<button class="${listTab===k?"on":""}" data-t="${k}" onclick="setTab('${k}')">${l}<em class="num">${filt(k).length}</em></button>`).join("");
+  requestAnimationFrame(()=>{const b=$("tabs").querySelector("button.on"),ind=$("ind");if(b&&ind){ind.style.left=b.offsetLeft+"px";ind.style.width=b.offsetWidth+"px"}});
+  const q=($("searchInput").value||"").toLowerCase();
+  const items=filt(listTab).filter(e=>{const m=movieOf(e);return!q||[m.t,m.br,m.d].join(" ").toLowerCase().includes(q)})
+    .sort((a,b)=>listTab==="visto"?(b.rating-a.rating)||(b.added-a.added):b.added-a.added);
+  const emptyMsg={visto:"Nenhum filme assistido ainda. Marque “Já vi” para dar nota e opinião.",fav:"Marque um filme como favorito ao avaliá-lo.",quero:"Salve recomendações aqui para não esquecer."}[listTab];
+  $("listContent").innerHTML=items.length?items.map((e,i)=>{const m=movieOf(e);return`<button class="item tap ${anim?"anim":""}" style="animation-delay:${i*35}ms" onclick="openDetail('${e.id}',{from:'list'})">
+      ${posterHTML(m,"xs")}
+      <div class="tx"><b>${esc(m.br||m.t)}</b><div class="m">${[m.y,cap((m.g||[])[0]),fmtMin(m.min)].filter(Boolean).map(esc).join(" · ")}${e.fav?" · ♥":""}</div>
+      ${e.status==="visto"?(e.rating?starRow(e.rating,12):`<div class="m">Sem nota</div>`):""}
+      ${e.note?`<div class="note">${esc(e.note)}</div>`:""}</div>
+      <span class="more" onclick="event.stopPropagation();openEdit('${e.id}')">${ic("more",20)}</span></button>`}).join("")
+    :`<div class="empty">${emptyMsg}</div>`;
+  hydratePosters();
+}
+
+/* =========================================================
+   SHEETS
+   ========================================================= */
+function openSheet(html){$("sheet").innerHTML=`<div class="grab"></div>`+html;paintIcons($("sheet"));$("overlay").classList.add("open");hydratePosters()}
+function closeSheet(){$("overlay").classList.remove("open");editing=null}
+
+function openEdit(id){
+  const e=entry(id);if(!e)return;const m=movieOf(e);editing={...e};
+  openSheet(`<div style="display:flex;gap:14px;align-items:center"><div style="width:52px;flex-shrink:0">${posterHTML(m,"xs")}</div><div style="min-width:0"><h3 style="font-size:19px">${esc(m.br||m.t)}</h3><div class="muted" style="font-size:13px;margin-top:3px">${esc([m.y,m.d].filter(Boolean).join(" · "))}</div></div></div>
+    <div class="seg" id="eSeg" style="margin:20px 0 0"></div><div id="eRate"></div>
+    <div class="switch"><span>Favorito</span><button class="toggle ${e.fav?"on":""}" onclick="editing.fav=!editing.fav;this.classList.toggle('on',editing.fav)"></button></div>
+    <button class="btn primary tap" onclick="saveEdit()">Salvar</button>
+    <button class="btn tap" style="color:#ff8a80;margin-top:6px" onclick="removeEntry('${esc(id)}')">Remover da lista</button>`);
+  renderEditParts();
+}
+function renderEditParts(){
+  $("eSeg").innerHTML=`<span class="ind" id="eInd"></span>`+[["visto","Já vi"],["quero","Quero ver"]].map(([k,l])=>`<button class="${editing.status===k?"on":""}" onclick="editing.status='${k}';renderEditParts()">${l}</button>`).join("");
+  requestAnimationFrame(()=>{const b=$("eSeg").querySelector("button.on");$("eInd").style.left=b.offsetLeft+"px";$("eInd").style.width=b.offsetWidth+"px"});
+  $("eRate").innerHTML=editing.status==="visto"?`<label class="lbl" style="text-align:center;margin-top:22px">Sua nota</label>
+    <div class="rate">${[1,2,3,4,5].map(n=>`<button class="${n<=editing.rating?"on":""}" onclick="editing.rating=${n};renderEditParts()">${ic("star",38)}</button>`).join("")}</div>
+    <label class="lbl">Sua opinião</label><textarea class="input" placeholder="O que achou?" oninput="editing.note=this.value">${esc(editing.note)}</textarea>`:"";
+}
+function saveEdit(){const i=S.list.findIndex(e=>e.id===editing.id);if(i<0)return;
+  if(editing.status==="visto"&&!editing.rating){toast("Escolha uma nota de 1 a 5");return}
+  S.list[i]=editing;save();closeSheet();toast("Salvo");refresh()}
+function ask(title,msg,ok,fn){openSheet(`<h3>${title}</h3><p class="muted" style="font-size:15px;line-height:1.45;margin:8px 0 22px">${msg}</p>
+    <button class="btn primary tap" style="background:#ff8a80" id="askOk">${ok}</button><button class="btn tap" style="margin-top:6px" onclick="closeSheet()">Cancelar</button>`);$("askOk").onclick=fn}
+function removeEntry(id){ask("Remover filme?","Ele sai da sua lista junto com a nota e a opinião.","Remover",()=>{S.list=S.list.filter(e=>e.id!==id);save();closeSheet();refresh()})}
+function refresh(){if(current==="detail")renderDetail();else if(current==="result")syncStackButtons();else go(current)}
+
+function openManual(){
+  openSheet(`<h3>Adicionar filme</h3><p class="muted" style="font-size:14px;margin-top:6px">Busque no catálogo ou escreva qualquer título.</p>
+    <label class="lbl">Título</label><input class="input" id="mTitle" oninput="mSuggest()" placeholder="Ex.: Cidade de Deus" autocomplete="off">
+    <div class="results" id="mSug"></div>
+    <div class="two"><div><label class="lbl">Ano</label><input class="input" id="mYear" inputmode="numeric" placeholder="2024"></div><div><label class="lbl">Gênero</label><input class="input" id="mGenre" placeholder="Drama"></div></div>
+    <div class="seg" id="mSeg" style="margin:18px 0"><span class="ind" id="mInd"></span><button class="on" data-s="visto" onclick="mSeg(this)">Já vi</button><button data-s="quero" onclick="mSeg(this)">Quero ver</button></div>
+    <button class="btn primary tap" onclick="addManual()">Adicionar</button>`);
+  requestAnimationFrame(()=>mSeg($("mSeg").querySelector(".on")));setTimeout(()=>$("mTitle").focus(),350);
+}
+function mSeg(b){$("mSeg").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));$("mInd").style.left=b.offsetLeft+"px";$("mInd").style.width=b.offsetWidth+"px"}
+function mSuggest(){const q=$("mTitle").value.toLowerCase().trim();
+  $("mSug").innerHTML=q.length<2?"":M.filter(m=>(m.t+" "+m.br).toLowerCase().includes(q)).slice(0,4).map(m=>`<button class="tap" onclick="addFromCatalog('${m.id}')">${posterHTML(m,"xs")}<div><b>${esc(m.br)}</b><small>${m.y} · ${esc(m.d)}</small></div></button>`).join("");hydratePosters()}
+const mStatus=()=>$("mSeg").querySelector(".on").dataset.s;
+function addFromCatalog(id){const st=mStatus();upsert(id,st);save();listTab=st;renderList();if(st==="visto")openEdit(id);else{closeSheet();toast("Adicionado")}}
+function addManual(){const t=$("mTitle").value.trim();if(!t){toast("Escreva o título");return}
+  const hit=M.find(m=>m.t.toLowerCase()===t.toLowerCase()||m.br.toLowerCase()===t.toLowerCase());if(hit)return addFromCatalog(hit.id);
+  const id="c"+Date.now(),st=mStatus();
+  S.list.push(newEntry(id,st,{custom:{id,t,br:t,y:parseInt($("mYear").value)||"",g:[$("mGenre").value.trim().toLowerCase()||"filme"],d:"",c:[]}}));
+  save();listTab=st;renderList();if(st==="visto")openEdit(id);else{closeSheet();toast("Adicionado")}}
+
+/* =========================================================
+   PERFIL
+   ========================================================= */
+function renderProfile(){
+  $("pAvatar").textContent=initials(S.name)||"·";
+  $("pName").textContent=S.name||"Seu perfil";
+  $("pHandle").textContent=S.handle?"@"+S.handle:"Toque na engrenagem para editar";
+  const seen=S.list.filter(e=>e.status==="visto"),rec=seen.filter(e=>e.fromRec&&e.rating);
+  const hit=rec.length?Math.round(rec.filter(e=>e.rating>=4).length/rec.length*100)+"%":"–";
+  $("pStats").innerHTML=`<div><strong class="num">${seen.length}</strong><small>Vistos</small></div><div><strong class="num">${S.list.filter(e=>e.fav).length}</strong><small>Favoritos</small></div><div><strong class="num">${hit}</strong><small>Acerto</small></div>`;
+  const g={};seen.forEach(e=>(movieOf(e).g||[]).forEach((x,i)=>g[x]=(g[x]||0)+(e.rating||3)*(i?.5:1)));
+  const tot=Object.values(g).reduce((a,b)=>a+b,0),top=Object.entries(g).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  $("pTaste").innerHTML=`<h4>Seu gosto em números</h4>`+(top.length?top.map(([k,v],i)=>`<div class="gbar"><span>${esc(cap(k))}</span><div class="t"><i style="width:${v/top[0][1]*100}%;animation-delay:${i*70}ms"></i></div><span class="num">${Math.round(v/tot*100)}%</span></div>`).join(""):`<p class="muted" style="font-size:14px">Avalie alguns filmes para ver seu gosto aqui.</p>`);
+  const rated=seen.filter(e=>e.rating),best=[...rated].sort((a,b)=>b.rating-a.rating)[0];
+  const dirs={};seen.forEach(e=>{const d=movieOf(e).d;if(d)dirs[d]=(dirs[d]||0)+1});const td=Object.entries(dirs).sort((a,b)=>b[1]-a[1])[0];
+  $("pTop").innerHTML=`<h4>Destaques</h4>
+    <div class="kv"><span>Nota média</span><span class="num">${rated.length?(rated.reduce((s,e)=>s+e.rating,0)/rated.length).toFixed(1)+" / 5":"–"}</span></div>
+    <div class="kv"><span>Mais bem avaliado</span><span>${best?esc(movieOf(best).br||movieOf(best).t):"–"}</span></div>
+    <div class="kv"><span>Diretor(a) mais visto</span><span>${td?esc(td[0]):"–"}</span></div>
+    <div class="kv"><span>Horas de cinema</span><span class="num">${Math.round(seen.reduce((s,e)=>s+(movieOf(e).min||110),0)/60)}h</span></div>`;
+}
+function openNameSheet(first){
+  openSheet(`<h3>${first?"Como podemos te chamar?":"Editar perfil"}</h3>
+    <label class="lbl">Nome</label><input class="input" id="fName" value="${esc(S.name)}" placeholder="Seu nome">
+    <label class="lbl">Usuário</label><input class="input" id="fHandle" value="${esc(S.handle)}" placeholder="seu.usuario">
+    <button class="btn primary tap" style="margin-top:22px" onclick="saveName()">${first?"Entrar":"Salvar"}</button>`);
+}
+function saveName(){S.name=$("fName").value.trim();S.handle=$("fHandle").value.trim().replace(/^@/,"");S.onboarded=true;save();closeSheet();go(current==="splash"?"home":"profile")}
+function openSettings(){
+  openSheet(`<h3>Configurações</h3><div class="menu glass" style="margin-top:16px">
+    <button class="tap" onclick="openNameSheet()"><span data-i="edit"></span>Editar nome e usuário<span class="ch" data-i="chev" data-s="16"></span></button>
+    <button class="tap" onclick="exportData()"><span data-i="download"></span>Exportar minha lista<span class="ch" data-i="chev" data-s="16"></span></button>
+    <button class="tap danger" onclick="resetAll()"><span data-i="trash"></span>Apagar todos os dados<span class="ch" data-i="chev" data-s="16"></span></button></div>`);
+}
+function exportData(){const txt=S.list.map(e=>{const m=movieOf(e);return`${m.br||m.t} (${m.y||"?"}) — ${e.status==="visto"?e.rating+"/5":"quero ver"}${e.fav?" · favorito":""}${e.note?` — "${e.note}"`:""}`}).join("\n");
+  openSheet(`<h3>Exportar lista</h3><p class="muted" style="font-size:14px;margin:6px 0 14px">Copie e cole onde quiser.</p>
+    <textarea class="input" id="expTxt" readonly style="min-height:220px;font-size:13px">${esc(txt||"Sua lista está vazia.")}</textarea>
+    <button class="btn primary tap" style="margin-top:14px" onclick="copyExport()">Copiar</button>`)}
+function copyExport(){const t=$("expTxt");const done=()=>toast("Lista copiada");
+  try{navigator.clipboard.writeText(t.value).then(done,()=>{t.select();toast("Selecionado: use Copiar do teclado")})}catch(e){t.select();toast("Selecionado: use Copiar do teclado")}}
+function resetAll(){ask("Apagar todos os dados?","Sua lista, notas, opiniões e perfil serão apagados deste aparelho. Não dá para desfazer.","Apagar tudo",()=>{S={onboarded:true,name:"",handle:"",list:[],history:[],posterCache:S.posterCache};save();closeSheet();go("home")})}
+function openAnswers(){
+  openSheet(`<h3>Minhas respostas</h3>`+(S.history.length?S.history.map(h=>`<div class="card glass" style="margin-top:12px"><h4><span>${LEVELS[h.level].name}</span><span class="muted" style="font-weight:500">${new Date(h.date).toLocaleDateString("pt-BR")}</span></h4>
+    ${h.answers.map(([q,a])=>`<div class="kv"><span>${esc(cap(q))}</span><span>${esc(cap(a))}</span></div>`).join("")}
+    ${h.top&&byId[h.top]?`<div class="kv"><span>Primeira recomendação</span><span style="color:var(--accent)">${esc(byId[h.top].br)}</span></div>`:""}</div>`).join(""):`<p class="muted" style="margin-top:10px">Você ainda não respondeu nenhum quiz.</p>`));
+}
+
+/* =========================================================
+   INÍCIO
+   ========================================================= */
+paintIcons();renderSplash();
+go(S.onboarded?"home":"splash");
+</script>
+</body>
+</html>
